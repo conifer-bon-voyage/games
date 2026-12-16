@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>対人ゲーム集 公開版プロトタイプ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef2ff; --surface:#ffffff; --surface-2:#f4f6ff;
+    --text:#232946; --dim:#5b6285; --border:#d7dcf2;
+    --accent:#2563eb; --on-accent:#ffffff; --star:#f5b301;
+    --ink:rgba(35,41,70,.85); --shadow:rgba(35,41,70,.18);
+    --danger:#d93a2b; --ok:#16a34a;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14172e; --surface:#1f2342; --surface-2:#272c52;
+      --text:#eef0ff; --dim:#a6abd0; --border:#3a4070;
+      --accent:#5b8cff; --star:#ffc93c;
+      --ink:rgba(0,0,0,.7); --shadow:rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font); color:var(--text);
+    background:radial-gradient(circle, rgba(91,140,255,.13) 1.6px, transparent 1.7px) 0 0/26px 26px, var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button,input,select{font-family:var(--font);}
+  button{min-height:2.25rem; touch-action:manipulation; cursor:pointer;}
+  button:disabled{cursor:default;}
+  #app{max-width:640px; margin:0 auto; padding:14px 14px 28px;}
+  @media (min-width:900px){ #app{max-width:760px;} }
+
+  .btn-pop{
+    font-weight:800; border-radius:9999px; border:2px solid var(--ink);
+    box-shadow:0 3px 0 var(--ink); transition:transform .06s ease, box-shadow .06s ease, opacity .15s ease;
+    user-select:none; padding:.45rem 1rem; font-size:.95rem; white-space:nowrap; background:var(--surface); color:var(--text);
+  }
+  .btn-pop:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--ink);}
+  .btn-pop:disabled{opacity:.45; box-shadow:none;}
+  .btn-primary{background:var(--accent); color:var(--on-accent);}
+  .btn-danger{background:var(--danger); color:#fff;}
+  .btn-ghost{box-shadow:none; border-color:var(--border);}
+  .btn-sm{padding:.25rem .7rem; font-size:.82rem; min-height:2rem;}
+  .card-pop{
+    background:var(--surface); border:2px solid var(--ink); border-radius:20px;
+    box-shadow:0 4px 0 var(--shadow); padding:16px;
+  }
+  .dim{color:var(--dim);} .small{font-size:.82rem;} .bold{font-weight:800;}
+  .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .grow{flex:1;}
+  h1{font-size:1.45rem; margin:.2rem 0 .1rem; font-weight:800;}
+  h2{font-size:1.1rem; margin:0 0 .5rem; font-weight:800;}
+  input[type="text"]{
+    min-height:2.6rem; border:2px solid var(--ink); border-radius:14px; padding:.4rem .8rem;
+    font-size:1rem; font-weight:700; background:var(--surface); color:var(--text); width:100%;
+  }
+  input.code-input{text-transform:uppercase; letter-spacing:.35em; text-align:center; font-size:1.25rem;}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:.28rem .7rem; border-radius:9999px;
+    border:2px solid var(--border); background:var(--surface); font-weight:700; font-size:.85rem;
+    min-height:2rem;
+  }
+  .dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.35);}
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--text); color:var(--bg); font-weight:800; padding:.6rem 1.1rem; border-radius:9999px;
+    z-index:60; box-shadow:0 6px 20px rgba(0,0,0,.3); max-width:92vw; text-align:center; font-size:.9rem;
+  }
+  .banner{
+    border:2px solid var(--ink); border-radius:16px; padding:12px 14px; font-weight:700;
+    background:#fff7d6; color:#5c4a00; margin-bottom:12px;
+  }
+  @media (prefers-color-scheme: dark){ .banner{background:#3d3410; color:#ffe9a3;} }
+  .banner.err{background:#ffe1de; color:#7a1408;}
+  @media (prefers-color-scheme: dark){ .banner.err{background:#4a1710; color:#ffc4bb;} }
+
+  .game-card{display:flex; flex-direction:column; gap:10px;}
+  .game-card .gtitle{font-size:1.25rem; font-weight:800; display:flex; align-items:center; gap:10px;}
+  .game-card .gicon{font-size:1.7rem; line-height:1;}
+  .stack{display:flex; flex-direction:column; gap:14px;}
+  .seg{display:inline-flex; border:2px solid var(--ink); border-radius:9999px; overflow:hidden;}
+  .seg button{border:none; background:var(--surface); color:var(--text); font-weight:800; padding:.35rem .8rem; min-height:2.25rem; font-size:.85rem;}
+  .seg button.on{background:var(--accent); color:#fff;}
+  .opt-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--border);}
+  .opt-row:last-child{border-bottom:none;}
+
+  .topbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+  .code-badge{
+    font-weight:800; letter-spacing:.18em; font-size:1.05rem; padding:.3rem .8rem; border-radius:9999px;
+    border:2px solid var(--ink); background:var(--surface); box-shadow:0 3px 0 var(--ink);
+  }
+  .players{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .pchip{
+    display:inline-flex; align-items:center; gap:6px; padding:.3rem .65rem; border-radius:9999px;
+    border:2.5px solid var(--border); background:var(--surface); font-weight:800; font-size:.85rem; min-height:2rem;
+  }
+  .pchip.turn{box-shadow:0 0 0 3px var(--star);}
+  .pchip .tag{font-weight:700; color:var(--dim); font-size:.75rem;}
+  .log{font-size:.8rem; color:var(--dim); display:flex; flex-direction:column; gap:3px; margin-top:12px;}
+  .log div{display:flex; gap:6px; align-items:baseline;}
+  .result{
+    text-align:center; font-size:1.2rem; font-weight:800; padding:14px; border-radius:18px;
+    border:2px solid var(--ink); background:linear-gradient(135deg,#ffe9a3,#ffd166); color:#5c4300;
+    box-shadow:0 4px 0 var(--shadow); margin-bottom:12px;
+  }
+
+  /* ---- ヨット ---- */
+  .dice-row{display:flex; gap:8px; justify-content:center; margin:6px 0 4px;}
+  .die{
+    width:min(17vw,68px); aspect-ratio:1; border-radius:16px; border:2.5px solid var(--ink);
+    background:#fff; position:relative; padding:0; box-shadow:0 3px 0 var(--ink);
+    transition:transform .12s ease, background .12s ease;
+  }
+  .die .pip{position:absolute; width:19%; height:19%; border-radius:50%; background:#232946; transform:translate(-50%,-50%);}
+  .die.held{background:#ffe9a3; transform:translateY(-6px);}
+  .die.empty{background:var(--surface-2); color:var(--dim); font-weight:800; font-size:1.3rem;}
+  .die:disabled{opacity:1;}
+  @keyframes dice-shake{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-5px)}50%{transform:rotate(8deg) translateY(2px)}75%{transform:rotate(-5deg) translateY(-3px)}100%{transform:rotate(0) translateY(0)}}
+  .dice-rolling{animation:dice-shake .45s ease;}
+  .score-table{width:100%; border-collapse:separate; border-spacing:0; font-size:.88rem;}
+  .score-table th,.score-table td{padding:5px 6px; text-align:center; border-bottom:1px solid var(--border);}
+  .score-table th{font-size:.8rem;}
+  .score-table td.cat{text-align:left; font-weight:700; white-space:nowrap;}
+  .score-table td.cat .hint{display:block; font-size:.68rem; color:var(--dim); font-weight:500;}
+  .score-table .preview{
+    display:inline-block; min-width:2.4em; padding:.12rem .3rem; border-radius:10px; font-weight:800;
+    border:2px dashed var(--accent); color:var(--accent); background:var(--surface-2); cursor:pointer; min-height:2rem;
+  }
+  .score-table .filled{font-weight:800;}
+  .score-table tr.total td{font-weight:800; font-size:1rem; border-top:2.5px solid var(--ink); border-bottom:none;}
+  .score-table td.me-col, .score-table th.me-col{background:rgba(91,140,255,.10);}
+
+  /* ---- ニムト ---- */
+  .nimmt-rows{display:flex; flex-direction:column; gap:6px;}
+  .nrow{
+    display:flex; align-items:center; gap:6px; background:var(--surface-2);
+    border:2px solid var(--border); border-radius:14px; padding:5px 7px; width:100%; text-align:left;
+    font-family:var(--font); color:var(--text);
+  }
+  button.nrow{cursor:pointer;}
+  .nrow.pickable{border-color:var(--danger); box-shadow:0 0 0 2px rgba(217,58,43,.35);}
+  .nrow .rlabel{flex:none; width:3.1em; font-weight:800; font-size:.78rem; line-height:1.25; text-align:center;}
+  .nrow .rlabel .bulls{color:var(--danger);}
+  .nslots{display:grid; grid-template-columns:repeat(5,1fr); gap:5px; flex:1;}
+  .nslot{
+    height:min(54px,7.2dvh); min-height:40px; border-radius:10px; border:2px dashed var(--border);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ncard{
+    width:100%; height:100%; border-radius:9px; border:2.5px solid #9a4a1f; background:#fdf3e0; color:#4a2410;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05;
+    font-weight:800; padding:1px 0;
+  }
+  .ncard .num{font-size:clamp(1.15rem,5.6vw,1.55rem); letter-spacing:-.02em;}
+  .ncard .pips{font-size:.55rem; letter-spacing:.12em; opacity:.85;}
+  .ncard.hot{background:#c62f22; border-color:#7a1408; color:#fff;}
+  .ncard.warm{background:#f6c177; border-color:#9a4a1f;}
+  .ncard.royal{background:#6d28d9; border-color:#3b1478; color:#fff;}
+  @keyframes nimmt-place{0%{transform:translateY(46px) scale(.72) rotate(-5deg);opacity:0}55%{transform:translateY(-5px) scale(1.08) rotate(1.5deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+  .nimmt-place{animation:nimmt-place .55s cubic-bezier(.2,.9,.3,1.2) both; z-index:2;}
+  @keyframes nimmt-row-flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px #d93a2b inset}}
+  .nimmt-row-flash{animation:nimmt-row-flash .9s ease both;}
+  .hand{display:grid; grid-template-columns:repeat(5,1fr); gap:7px;}
+  .hcard{
+    border:none; background:none; padding:0; min-height:0; aspect-ratio:3/3.4;
+  }
+  .hcard .ncard{transition:transform .12s ease, box-shadow .12s ease;}
+  .hcard .ncard .num{font-size:clamp(1.35rem,7vw,1.9rem);}
+  .hcard .ncard .pips{font-size:.62rem;}
+  .hcard.sel .ncard{transform:translateY(-9px) scale(1.05); box-shadow:0 8px 0 rgba(0,0,0,.25); outline:3px solid var(--accent);}
+  .hcard:disabled{opacity:.55;}
+  .resolve-chips{display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 2px; font-size:.78rem;}
+  .resolve-chips .chip{padding:.15rem .55rem; min-height:1.7rem; font-size:.78rem;}
+
+  /* ---- ブロックス ---- */
+  .board-wrap{display:flex; justify-content:center;}
+  .board{
+    display:grid; grid-template-columns:repeat(20,1fr); gap:1px; width:min(94vw,520px); aspect-ratio:1;
+    background:var(--border); border:2.5px solid var(--ink); border-radius:12px; padding:3px;
+    touch-action:manipulation; user-select:none;
+  }
+  .cell{background:var(--surface); border-radius:2px; position:relative; min-height:0; padding:0; border:none;}
+  .cell.anchor::after{
+    content:""; position:absolute; inset:32%; border-radius:50%; background:var(--star);
+    box-shadow:0 0 0 1.5px rgba(0,0,0,.35);
+  }
+  .cell.last{outline:2px solid #fff; outline-offset:-2px; box-shadow:inset 0 0 0 2px rgba(0,0,0,.45);}
+  .cell.ghost-ok{box-shadow:inset 0 0 0 2.5px var(--ok);}
+  .cell.ghost-ng{box-shadow:inset 0 0 0 2.5px var(--danger);}
+  .tray{display:flex; flex-wrap:wrap; gap:7px; justify-content:center;}
+  .piece-btn{
+    border:2px solid var(--border); background:var(--surface); border-radius:12px; padding:6px;
+    display:flex; align-items:center; justify-content:center; min-width:52px; min-height:52px;
+  }
+  .piece-btn.sel{border-color:var(--accent); box-shadow:0 0 0 2.5px var(--accent);}
+  .piece-btn.used{opacity:.22;}
+  .piece-grid{display:grid; gap:1.5px;}
+  .piece-grid i{width:11px; height:11px; border-radius:2.5px; display:block;}
+  .piece-grid i.off{background:transparent;}
+  .piece-grid.big i{width:17px; height:17px; border-radius:4px;}
+
+  @keyframes pop-in{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .pop-in{animation:pop-in .22s ease;}
+  @media (prefers-reduced-motion: reduce){
+    .dice-rolling,.pop-in,.nimmt-place,.nimmt-row-flash{animation:none;}
+  }
+  details.howto{margin-top:4px;}
+  details.howto summary{font-weight:800; cursor:pointer; padding:.4rem 0; min-height:2rem;}
+  details.howto li{margin:.3rem 0;}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast-slot"></div>
+<script>
+"use strict";
+/* ================================================================
+   対人ゲーム集 公開版プロトタイプ
+   同期方式: PeerJS (WebRTC P2P)。部屋を作った人（ホスト）の
+   ブラウザが部屋状態を管理し、参加者はホストに接続して
+   「自分の席用にマスクされた状態」を受け取る。手札は本人にしか
+   送られない。部屋コード = ホストのピアIDの一部。
+   ================================================================ */
+/* ---------- 名前プール（全カテゴリ混ぜ・注釈なし） ---------- */
+const NAME_POOLS = [
+  ["ときのそら","ロボ子さん","さくらみこ","星街すいせい","AZKi"],
+  ["COMME des GARÇONS","sacai","AURALEE","WTAPS","NEIGHBORHOOD","Stüssy","Carhartt WIP","Barbour","Patagonia","South2 West8","7x7","C.P. Company","Yohji Yamamoto","ISSEY MIYAKE","UNDERCOVER","visvim","KAPITAL","Maison Margiela","Acne Studios","Stone Island","Engineered Garments","nanamica","Graphpaper","COMOLI"],
+  ["フリーレン","フェルン","シュタルク","ヒンメル","ハイター","アイゼン","フランメ","ザイン","ユーベル","ラント","ヴィアベル","デンケン","リヒター","ラヴィーネ","カンネ","ゲナウ","メトーデ","ゼーリエ","アウラ","マハト","ゾルトラーク","ミミック"],
+  ["タコス","ブリトー","ケサディーヤ","ナチョス","エンチラーダ","チラキレス","ポソレ","メヌード","トスターダ","エローテ","チュロス","グアカモレ","モレ・ポブラーノ","タマレス","ソペス","ゴルディータ","エンパナーダ","セビーチェ","ファヒータ","チミチャンガ","オルチャータ","ピコ・デ・ガヨ","サルサ・ヴェルデ","カルニータス"],
+  ["追跡者","守護者","鉄の目","レディ","無頼漢","復讐者","隠者","執行者","学者","葬儀屋"],
+];
+const ALL_NAMES = NAME_POOLS.flat();
+const randomName = () => ALL_NAMES[Math.floor(Math.random()*ALL_NAMES.length)];
+
+/* ---------- 共通 ---------- */
+const GAME_META = {
+  yacht:  { label:"ヨット",     icon:"🎲", maxSeats:4, minPlayers:1, quickCpuTotal:3, desc:"ダイス5個で役を作る定番。12ラウンドの合計点を競うよ。" },
+  blokus: { label:"ブロックス", icon:"🧩", maxSeats:4, minPlayers:4, quickCpuTotal:4, desc:"角でつなげてピースを置く陣取り。4人対戦（空きはCPU）。" },
+  nimmt:  { label:"ニムト",     icon:"🐂", maxSeats:6, minPlayers:2, quickCpuTotal:4, desc:"全員同時に出して列に並べる。牛頭を集めると負け！" },
+};
+const SEAT_COLORS = [
+  { name:"あか",     main:"#e23b3b" },
+  { name:"あお",     main:"#2563eb" },
+  { name:"みどり",   main:"#16a34a" },
+  { name:"きいろ",   main:"#eab308" },
+  { name:"むらさき", main:"#9333ea" },
+  { name:"ピンク",   main:"#ec4899" },
+];
+const DEFAULT_YACHT_OPTIONS = { fullHouse:"sum", yahtzeeBonus:0, rollCarryover:false };
+class GameError extends Error {}
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const rollDie = () => 1 + Math.floor(Math.random()*6);
+const activeSeats = seats => seats.map((s,i)=>s?i:-1).filter(i=>i>=0);
+const seatName = (room, seat) => (room.seats[seat] && room.seats[seat].name) || ("プレイヤー"+(seat+1));
+function pushLog(room, seat, text){
+  room.log.push({seat, text});
+  if(room.log.length>60) room.log.splice(0, room.log.length-60);
+}
+
+/* ---------- ヨット ---------- */
+const YACHT_CATEGORIES = [
+  {id:"ones",label:"1の目",hint:"1の合計"},{id:"twos",label:"2の目",hint:"2の合計"},
+  {id:"threes",label:"3の目",hint:"3の合計"},{id:"fours",label:"4の目",hint:"4の合計"},
+  {id:"fives",label:"5の目",hint:"5の合計"},{id:"sixes",label:"6の目",hint:"6の合計"},
+  {id:"choice",label:"チョイス",hint:"全部の合計"},{id:"fourKind",label:"4ダイス",hint:"同じ目4つで合計"},
+  {id:"fullHouse",label:"フルハウス",hint:"3つ+2つ"},{id:"smallStraight",label:"Sストレート",hint:"4つ並んで15点"},
+  {id:"largeStraight",label:"Lストレート",hint:"5つ並んで30点"},{id:"yacht",label:"ヨット",hint:"全部同じで50点"},
+];
+const UPPER = ["ones","twos","threes","fours","fives","sixes"];
+function diceCounts(dice){ const c=[0,0,0,0,0,0,0]; for(const d of dice) if(d>=1&&d<=6) c[d]++; return c; }
+function scoreCategory(cat, dice, options, joker){
+  options = options || DEFAULT_YACHT_OPTIONS;
+  const counts = diceCounts(dice), sum = dice.reduce((a,b)=>a+b,0);
+  const maxCount = Math.max(...counts.slice(1));
+  const ui = UPPER.indexOf(cat);
+  if(ui>=0) return (ui+1) * counts[ui+1];
+  switch(cat){
+    case "choice": return sum;
+    case "fourKind": return maxCount>=4 ? sum : 0;
+    case "fullHouse": {
+      const s = counts.slice(1).sort((a,b)=>b-a);
+      const made = (s[0]===3 && s[1]===2) || joker;
+      return made ? (options.fullHouse==="fixed25" ? 25 : sum) : 0;
+    }
+    case "smallStraight": {
+      const p = new Set(dice);
+      return (joker || [[1,2,3,4],[2,3,4,5],[3,4,5,6]].some(r=>r.every(n=>p.has(n)))) ? 15 : 0;
+    }
+    case "largeStraight": {
+      const s = [...dice].sort((a,b)=>a-b).join(",");
+      return (joker || s==="1,2,3,4,5" || s==="2,3,4,5,6") ? 30 : 0;
+    }
+    case "yacht": return maxCount===5 ? 50 : 0;
+  }
+  return 0;
+}
+function handLabel(dice){
+  const counts = diceCounts(dice), maxCount = Math.max(...counts.slice(1));
+  if(maxCount===5) return "ヨット！";
+  if(scoreCategory("largeStraight",dice)>0) return "Lストレート";
+  if(scoreCategory("fullHouse",dice)>0) return "フルハウス";
+  if(maxCount===4) return "4ダイス";
+  if(scoreCategory("smallStraight",dice)>0) return "Sストレート";
+  if(maxCount===3) return "3ダイス";
+  const pairs = counts.slice(1).filter(c=>c===2).length;
+  if(pairs===2) return "2ペア";
+  if(pairs===1) return "1ペア";
+  return "バラバラ";
+}
+function yachtTotals(scores){
+  let upper=0, total=0;
+  for(const cat of YACHT_CATEGORIES){
+    const v = scores[cat.id];
+    if(typeof v==="number"){ total+=v; if(UPPER.includes(cat.id)) upper+=v; }
+  }
+  const bonus = upper>=63 ? 35 : 0;
+  return { upper, bonus, total: total+bonus };
+}
+const yachtOptionsOf = g => ({...DEFAULT_YACHT_OPTIONS, ...(g.options||{})});
+const isYachtDice = dice => Math.max(...diceCounts(dice).slice(1))===5;
+function previewScore(g, seat, cat){
+  const options = yachtOptionsOf(g), my = g.scores[seat];
+  const repeat = options.yahtzeeBonus>0 && isYachtDice(g.dice) && my["yacht"]===50 && cat!=="yacht";
+  const base = scoreCategory(cat, g.dice, options, repeat);
+  const bonus = repeat ? options.yahtzeeBonus : 0;
+  return { points: base+bonus, bonus };
+}
+function initYacht(order, maxSeats, options){
+  const scores = [];
+  for(let i=0;i<maxSeats;i++){ const r={}; for(const c of YACHT_CATEGORIES) r[c.id]=null; scores.push(r); }
+  return { kind:"yacht", order, turnPos:0, round:1, dice:[0,0,0,0,0],
+    holds:[false,false,false,false,false], rollsLeft:3, rollsAllowed:3, hasRolled:false,
+    options:{...options}, bonusEarned:Array(maxSeats).fill(0), bankedRolls:Array(maxSeats).fill(0),
+    scores, lastScored:null };
+}
+const yachtCurrentSeat = g => g.order[g.turnPos];
+function yachtResetTurn(g, nextSeat){
+  const options = yachtOptionsOf(g);
+  const carried = options.rollCarryover ? (g.bankedRolls[nextSeat]||0) : 0;
+  g.bankedRolls[nextSeat]=0;
+  g.dice=[0,0,0,0,0]; g.holds=[false,false,false,false,false];
+  g.rollsAllowed=3+carried; g.rollsLeft=g.rollsAllowed; g.hasRolled=false;
+}
+function applyYachtMove(room, seat, move){
+  const g = room.g;
+  if(!g || room.status!=="playing") throw new GameError("ゲーム中ではありません");
+  if(yachtCurrentSeat(g)!==seat) throw new GameError("あなたの番ではありません");
+  if(move.type==="y-roll"){
+    if(g.rollsLeft<=0) throw new GameError("もう振れません。役を選んでください");
+    const first = !g.hasRolled;
+    g.dice = g.dice.map((d,i)=> (!first && g.holds[i]) ? d : rollDie());
+    g.hasRolled = true; g.rollsLeft -= 1;
+    return;
+  }
+  if(move.type==="y-hold"){
+    if(!g.hasRolled) throw new GameError("まずダイスを振ってください");
+    if(g.rollsLeft<=0) throw new GameError("振り直しは終わっています");
+    if(move.index<0||move.index>4) throw new GameError("ダイスの指定が不正です");
+    g.holds[move.index] = !g.holds[move.index];
+    return;
+  }
+  if(move.type==="y-score"){
+    if(!g.hasRolled) throw new GameError("まずダイスを振ってください");
+    const category = YACHT_CATEGORIES.find(c=>c.id===move.category);
+    if(!category) throw new GameError("役の指定が不正です");
+    const my = g.scores[seat];
+    if(my[category.id]!==null) throw new GameError("その役はもう埋まっています");
+    const {points, bonus} = previewScore(g, seat, category.id);
+    my[category.id] = points;
+    g.bonusEarned[seat] = (g.bonusEarned[seat]||0) + bonus;
+    const options = yachtOptionsOf(g);
+    if(options.rollCarryover) g.bankedRolls[seat] = Math.min(3, g.rollsLeft);
+    g.lastScored = { seat, category:category.id, points, dice:[...g.dice] };
+    pushLog(room, seat, seatName(room,seat)+": "+g.dice.join("・")+"（"+handLabel(g.dice)+"）→ "+category.label+" "+points+"点"
+      + (bonus>0 ? "（ヨットボーナス+"+bonus+"込み）" : "")
+      + (options.rollCarryover && g.bankedRolls[seat]>0 ? " ・ ロール"+g.bankedRolls[seat]+"回持ち越し" : ""));
+    if(g.turnPos+1 < g.order.length) g.turnPos += 1;
+    else if(g.round < 12){ g.round += 1; g.turnPos = 0; }
+    else {
+      room.status = "finished";
+      const ranked = [...g.order].sort((a,b)=>yachtTotals(g.scores[b]).total - yachtTotals(g.scores[a]).total);
+      const w = ranked[0];
+      pushLog(room, w, "🏆 "+seatName(room,w)+" の勝ち！（"+yachtTotals(g.scores[w]).total+"点）");
+      return;
+    }
+    yachtResetTurn(g, yachtCurrentSeat(g));
+    return;
+  }
+  throw new GameError("不明な手です");
+}
+function cpuHoldDecision(dice){
+  const counts = diceCounts(dice), maxCount = Math.max(...counts.slice(1));
+  if(maxCount===5 || scoreCategory("largeStraight",dice)>0 || scoreCategory("fullHouse",dice)>0)
+    return dice.map(()=>true);
+  const present = new Set(dice);
+  for(const run of [[1,2,3,4],[2,3,4,5],[3,4,5,6]]){
+    if(run.every(n=>present.has(n)) && maxCount<=2){
+      const used = new Set();
+      return dice.map(d=>{ if(run.includes(d) && !used.has(d)){ used.add(d); return true; } return false; });
+    }
+  }
+  let bestFace = 1;
+  for(let f=1;f<=6;f++) if(counts[f]>=counts[bestFace]) bestFace=f;
+  if(maxCount===1) return dice.map(d=>d>=5);
+  return dice.map(d=>d===bestFace);
+}
+function cpuCategoryValue(cat, points, scores, round){
+  let v = points;
+  const fi = UPPER.indexOf(cat);
+  if(fi>=0){
+    const face = fi+1;
+    v += points>=face*3 ? 5 : points===0 ? -3 : 0;
+    const {upper} = yachtTotals(scores);
+    if(upper<63 && upper+points>=63) v += 35;
+  }
+  if(cat==="yacht" && points===0) v -= round>=11 ? 0 : 14;
+  if(cat==="largeStraight" && points===0) v -= round>=11 ? 0 : 8;
+  if(cat==="choice" && points<16) v -= 5;
+  if(cat==="fullHouse" && points===0) v -= 4;
+  if(cat==="fourKind" && points===0) v -= 4;
+  return v + Math.random()*0.5;
+}
+/* CPUヨットを1ステップ（1ロール or 役確定）だけ進める */
+let cpuYachtRolls = 0;
+function cpuYachtStep(room, seat){
+  const g = room.g;
+  if(!g.hasRolled){ cpuYachtRolls = 0; applyYachtMove(room, seat, {type:"y-roll"}); cpuYachtRolls = 1; return; }
+  const label = handLabel(g.dice);
+  const made = label==="ヨット！" || label==="Lストレート";
+  if(g.rollsLeft>0 && cpuYachtRolls<3 && !made){
+    const holds = cpuHoldDecision(g.dice);
+    if(!holds.every(Boolean)){
+      g.holds = holds;
+      applyYachtMove(room, seat, {type:"y-roll"});
+      cpuYachtRolls += 1;
+      return;
+    }
+  }
+  const my = g.scores[seat];
+  let best=null, bestValue=-Infinity;
+  for(const cat of YACHT_CATEGORIES){
+    if(my[cat.id]!==null) continue;
+    const v = cpuCategoryValue(cat.id, previewScore(g,seat,cat.id).points, my, g.round);
+    if(v>bestValue){ bestValue=v; best=cat.id; }
+  }
+  if(best) applyYachtMove(room, seat, {type:"y-score", category:best});
+}
+
+/* ---------- ニムト ---------- */
+function bullheads(card){
+  if(card===55) return 7;
+  if(card%11===0) return 5;
+  if(card%10===0) return 3;
+  if(card%5===0) return 2;
+  return 1;
+}
+const rowBullheads = row => row.reduce((s,c)=>s+bullheads(c),0);
+function nimmtDealRound(g){
+  const deck = shuffle(Array.from({length:104},(_,i)=>i+1));
+  let idx = 0;
+  for(const seat of g.order){ g.hands[seat] = deck.slice(idx, idx+10).sort((a,b)=>a-b); idx+=10; }
+  g.rows = [0,1,2,3].map(()=>[deck[idx++]]);
+  g.chosen = g.chosen.map(()=>null);
+  g.pending = []; g.phase = "choose"; g.trick = 1; g.lastResolve = [];
+}
+function initNimmt(order, maxSeats){
+  const g = { kind:"nimmt", order, rows:[[],[],[],[]],
+    hands:Array.from({length:maxSeats},()=>[]), chosen:Array(maxSeats).fill(null),
+    phase:"choose", pending:[], bulls:Array(maxSeats).fill(0), round:1, trick:1, lastResolve:[] };
+  nimmtDealRound(g);
+  return g;
+}
+function targetRow(rows, card){
+  let best=-1, bestTail=-1;
+  rows.forEach((row,i)=>{
+    const tail = row[row.length-1];
+    if(tail<card && tail>bestTail){ bestTail=tail; best=i; }
+  });
+  return best;
+}
+function nimmtTakeRow(room, seat, card, rowIdx){
+  const g = room.g, row = g.rows[rowIdx], taken = rowBullheads(row);
+  g.bulls[seat] += taken;
+  g.rows[rowIdx] = [card];
+  g.lastResolve.push({seat, card, row:rowIdx, taken, tookRow:true, takenCards:[...row]});
+  pushLog(room, seat, seatName(room,seat)+": "+card+" で列"+(rowIdx+1)+"を引き取り 牛頭"+taken+"個（累計"+g.bulls[seat]+"）");
+}
+function applyNimmtMove(room, seat, move){
+  const g = room.g;
+  if(!g || room.status!=="playing") throw new GameError("ゲーム中ではありません");
+  if(!g.order.includes(seat)) throw new GameError("このゲームの参加者ではありません");
+  if(move.type==="n-choose"){
+    if(g.phase!=="choose") throw new GameError("今はカードを選べません");
+    if(g.chosen[seat]!==null) throw new GameError("もうカードを選んでいます");
+    const hand = g.hands[seat], idx = hand.indexOf(move.card);
+    if(idx<0) throw new GameError("そのカードは手札にありません");
+    hand.splice(idx,1);
+    g.chosen[seat] = move.card;
+    nimmtMaybeResolve(room);
+    return;
+  }
+  if(move.type==="n-row"){
+    if(g.phase!=="rowChoice") throw new GameError("今は列を選べません");
+    const head = g.pending[0];
+    if(!head || head.seat!==seat) throw new GameError("列を選ぶのは別のプレイヤーです");
+    if(move.row<0||move.row>3) throw new GameError("列の指定が不正です");
+    nimmtTakeRow(room, seat, head.card, move.row);
+    g.pending.shift();
+    nimmtContinueResolve(room);
+    return;
+  }
+  throw new GameError("不明な手です");
+}
+function nimmtMaybeResolve(room){
+  const g = room.g;
+  if(g.phase!=="choose" || room.status!=="playing") return false;
+  const humansPending = g.order.some(s=> room.seats[s] && room.seats[s].kind==="human" && g.chosen[s]===null);
+  if(humansPending) return false;
+  for(const seat of g.order){
+    if(g.chosen[seat]===null){
+      const card = cpuChooseCard(g.hands[seat], g.rows);
+      g.hands[seat].splice(g.hands[seat].indexOf(card),1);
+      g.chosen[seat] = card;
+    }
+  }
+  g.pending = g.order.map(seat=>({seat, card:g.chosen[seat]})).sort((a,b)=>a.card-b.card);
+  g.chosen = g.chosen.map(()=>null);
+  g.lastResolve = [];
+  pushLog(room, null, "全員オープン: " + g.pending.map(p=>seatName(room,p.seat)+"="+p.card).join(" / "));
+  nimmtContinueResolve(room);
+  return true;
+}
+function nimmtContinueResolve(room){
+  const g = room.g;
+  while(g.pending.length>0){
+    const head = g.pending[0];
+    const rowIdx = targetRow(g.rows, head.card);
+    if(rowIdx===-1){
+      if(room.seats[head.seat] && room.seats[head.seat].kind==="cpu"){
+        nimmtTakeRow(room, head.seat, head.card, cpuChooseRow(g.rows));
+        g.pending.shift();
+        continue;
+      }
+      g.phase = "rowChoice";
+      pushLog(room, head.seat, seatName(room,head.seat)+" の "+head.card+" は置ける列がありません。引き取る列を選んでください");
+      return;
+    }
+    const row = g.rows[rowIdx];
+    if(row.length>=5) nimmtTakeRow(room, head.seat, head.card, rowIdx);
+    else {
+      row.push(head.card);
+      g.lastResolve.push({seat:head.seat, card:head.card, row:rowIdx, taken:0, tookRow:false});
+      pushLog(room, head.seat, seatName(room,head.seat)+": "+head.card+" → 列"+(rowIdx+1));
+    }
+    g.pending.shift();
+  }
+  nimmtEndTrick(room);
+}
+function nimmtEndTrick(room){
+  const g = room.g;
+  g.phase = "choose";
+  if(g.trick<10){ g.trick += 1; return; }
+  const someoneOver = g.order.some(s=>g.bulls[s]>=66);
+  if(someoneOver){
+    room.status = "finished";
+    const best = Math.min(...g.order.map(s=>g.bulls[s]));
+    const winners = g.order.filter(s=>g.bulls[s]===best);
+    pushLog(room, winners[0], "🏆 "+winners.map(s=>seatName(room,s)).join("・")+" の勝ち！（牛頭"+best+"個）");
+    return;
+  }
+  g.round += 1;
+  pushLog(room, null, "ラウンド"+g.round+"開始（累計: "+g.order.map(s=>seatName(room,s)+"="+g.bulls[s]).join(" / ")+"）");
+  nimmtDealRound(g);
+}
+function cpuChooseRow(rows){
+  let best=0, bestBulls=Infinity;
+  rows.forEach((row,i)=>{ const b=rowBullheads(row); if(b<bestBulls){ bestBulls=b; best=i; } });
+  return best;
+}
+function cpuChooseCard(hand, rows){
+  let bestCard = hand[0], bestCost = Infinity;
+  for(const card of hand){
+    const rowIdx = targetRow(rows, card);
+    let cost;
+    if(rowIdx===-1) cost = Math.min(...rows.map(rowBullheads)) + 2;
+    else {
+      const row = rows[rowIdx], tail = row[row.length-1];
+      if(row.length>=5) cost = rowBullheads(row);
+      else {
+        const gap = card - tail;
+        cost = (row.length/5)*rowBullheads(row)*0.6 + Math.min(gap,20)*0.04 + (row.length===4 ? 1.5 : 0);
+      }
+    }
+    cost += Math.random()*0.3;
+    if(cost<bestCost){ bestCost=cost; bestCard=card; }
+  }
+  return bestCard;
+}
+
+/* ---------- ブロックス ---------- */
+const PIECES = [
+  [[0,0]],
+  [[0,0],[1,0]],
+  [[0,0],[1,0],[2,0]],
+  [[0,0],[0,1],[1,1]],
+  [[0,0],[1,0],[2,0],[3,0]],
+  [[0,0],[1,0],[0,1],[1,1]],
+  [[0,0],[0,1],[0,2],[1,2]],
+  [[0,0],[1,0],[2,0],[1,1]],
+  [[1,0],[2,0],[0,1],[1,1]],
+  [[1,0],[2,0],[0,1],[1,1],[1,2]],
+  [[0,0],[1,0],[2,0],[3,0],[4,0]],
+  [[0,0],[0,1],[0,2],[0,3],[1,3]],
+  [[0,0],[1,0],[0,1],[1,1],[0,2]],
+  [[1,0],[2,0],[0,1],[1,1],[0,2]],
+  [[0,0],[1,0],[2,0],[1,1],[1,2]],
+  [[0,0],[2,0],[0,1],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[1,2],[2,2]],
+  [[0,0],[0,1],[1,1],[1,2],[2,2]],
+  [[1,0],[0,1],[1,1],[2,1],[1,2]],
+  [[1,0],[0,1],[1,1],[2,1],[3,1]],
+  [[0,0],[1,0],[1,1],[1,2],[2,2]],
+];
+function normalizeCells(cells){
+  const minX = Math.min(...cells.map(c=>c[0])), minY = Math.min(...cells.map(c=>c[1]));
+  return cells.map(([x,y])=>[x-minX,y-minY]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+}
+const cellsKey = cells => normalizeCells(cells).map(([x,y])=>x+","+y).join(";");
+function orientations(shape){
+  const seen = new Map();
+  let current = shape;
+  for(let flip=0;flip<2;flip++){
+    for(let rot=0;rot<4;rot++){
+      const norm = normalizeCells(current);
+      seen.set(cellsKey(norm), norm);
+      current = current.map(([x,y])=>[-y,x]);
+    }
+    current = shape.map(([x,y])=>[-x,y]);
+  }
+  return [...seen.values()];
+}
+const ORIENTATIONS = PIECES.map(orientations);
+const matchesPiece = (piece, cells) => ORIENTATIONS[piece].some(o=>cellsKey(o)===cellsKey(cells));
+function cornerFor(seat, size){
+  return [[0,0],[size-1,0],[size-1,size-1],[0,size-1]][seat%4];
+}
+function checkPlacement(board, size, color, cells, firstMove, corner){
+  const own = new Set();
+  for(const [x,y] of cells){
+    if(x<0||y<0||x>=size||y>=size) return {ok:false, reason:"盤の外には置けません"};
+    if(board[y*size+x]!==-1) return {ok:false, reason:"すでにピースがある場所です"};
+    own.add(x+","+y);
+  }
+  if(firstMove){
+    if(!own.has(corner[0]+","+corner[1])) return {ok:false, reason:"最初のピースは自分の角を覆ってください"};
+    return {ok:true};
+  }
+  let cornerTouch = false;
+  for(const [x,y] of cells){
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=size||ny>=size||own.has(nx+","+ny)) continue;
+      if(board[ny*size+nx]===color) return {ok:false, reason:"自分の色と辺で接してはいけません（角だけOK）"};
+    }
+    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=size||ny>=size||own.has(nx+","+ny)) continue;
+      if(board[ny*size+nx]===color) cornerTouch = true;
+    }
+  }
+  if(!cornerTouch) return {ok:false, reason:"自分の色と角で接するように置いてください"};
+  return {ok:true};
+}
+function anchorCells(board, size, color){
+  const anchors = new Map();
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    if(board[y*size+x]!==color) continue;
+    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=size||ny>=size||board[ny*size+nx]!==-1) continue;
+      let edgeOwn=false;
+      for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const ax=nx+ex, ay=ny+ey;
+        if(ax<0||ay<0||ax>=size||ay>=size) continue;
+        if(board[ay*size+ax]===color) edgeOwn=true;
+      }
+      if(!edgeOwn) anchors.set(nx+","+ny,[nx,ny]);
+    }
+  }
+  return [...anchors.values()];
+}
+function legalPlacements(board, size, color, pieces, firstMove, corner, limit){
+  limit = limit || Infinity;
+  const out=[], seen=new Set();
+  const anchors = firstMove ? [corner] : anchorCells(board,size,color);
+  if(anchors.length===0) return out;
+  for(const piece of pieces){
+    for(const orient of ORIENTATIONS[piece]){
+      for(const [ax,ay] of anchors){
+        for(const [ox,oy] of orient){
+          const cells = orient.map(([x,y])=>[x+ax-ox, y+ay-oy]);
+          const key = piece+":"+cells.map(([x,y])=>x+","+y).sort().join(";");
+          if(seen.has(key)) continue;
+          seen.add(key);
+          if(checkPlacement(board,size,color,cells,firstMove,corner).ok){
+            out.push({piece,cells});
+            if(out.length>=limit) return out;
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+function placementScore(board, size, color, cells){
+  let score = cells.length*14;
+  const own = new Set(cells.map(([x,y])=>x+","+y));
+  const center = (size-1)/2;
+  const oppAnchors = new Set();
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const v = board[y*size+x];
+    if(v===-1||v===color) continue;
+    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]) oppAnchors.add((x+dx)+","+(y+dy));
+  }
+  const newAnchors = new Set();
+  for(const [x,y] of cells){
+    if(oppAnchors.has(x+","+y)) score += 5;
+    score += Math.max(0, 6 - (Math.abs(x-center)+Math.abs(y-center))/2);
+    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=size||ny>=size) continue;
+      if(board[ny*size+nx]!==-1||own.has(nx+","+ny)) continue;
+      let edgeOwn=false;
+      for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const ax=nx+ex, ay=ny+ey;
+        if(ax<0||ay<0||ax>=size||ay>=size) continue;
+        if(board[ay*size+ax]===color||own.has(ax+","+ay)) edgeOwn=true;
+      }
+      if(!edgeOwn) newAnchors.add(nx+","+ny);
+    }
+  }
+  return score + newAnchors.size*3 + Math.random()*4;
+}
+function initBlokus(){
+  return { kind:"blokus", size:20, board:Array(400).fill(-1),
+    remaining:[0,1,2,3].map(()=>Array(21).fill(true)), lastPiece:[null,null,null,null],
+    turn:0, passed:[false,false,false,false], lastCells:[], lastSeat:null, moveCount:0 };
+}
+const blokusRemaining = (g,seat) => g.remaining[seat].map((l,i)=>l?i:-1).filter(i=>i>=0);
+const blokusFirstMove = (g,seat) => blokusRemaining(g,seat).length===21;
+const blokusLegal = (g,seat,limit) => legalPlacements(g.board,g.size,seat,blokusRemaining(g,seat),blokusFirstMove(g,seat),cornerFor(seat,g.size),limit);
+function blokusScores(g){
+  return [0,1,2,3].map(seat=>{
+    const left = blokusRemaining(g,seat);
+    if(left.length===0) return 15 + (g.lastPiece[seat]===0 ? 5 : 0);
+    return -left.reduce((s,p)=>s+PIECES[p].length,0);
+  });
+}
+function blokusAdvance(room){
+  const g = room.g;
+  let guard=0;
+  while(room.status==="playing" && guard++<10){
+    if(g.passed.every(Boolean)){
+      room.status="finished";
+      const scores = blokusScores(g), best = Math.max(...scores);
+      const winners = [0,1,2,3].filter(s=>scores[s]===best);
+      pushLog(room, winners[0], "🏆 "+winners.map(s=>seatName(room,s)).join("・")+" の勝ち！（"+best+"点）");
+      return;
+    }
+    const seat = g.turn;
+    if(g.passed[seat]){ g.turn=(g.turn+1)%4; continue; }
+    if(blokusLegal(g,seat,1).length===0){
+      g.passed[seat]=true;
+      pushLog(room, seat, seatName(room,seat)+" は置ける場所がなくパス");
+      g.turn=(g.turn+1)%4;
+      continue;
+    }
+    return;
+  }
+}
+function applyBlokusMove(room, seat, move){
+  const g = room.g;
+  if(!g || room.status!=="playing") throw new GameError("ゲーム中ではありません");
+  if(g.turn!==seat) throw new GameError("あなたの番ではありません");
+  const piece = move.piece, cells = move.cells;
+  if(piece<0||piece>20) throw new GameError("ピースの指定が不正です");
+  if(!g.remaining[seat][piece]) throw new GameError("そのピースはもう使っています");
+  if(!Array.isArray(cells) || cells.length!==PIECES[piece].length || !matchesPiece(piece,cells))
+    throw new GameError("ピースの形が合いません");
+  const check = checkPlacement(g.board,g.size,seat,cells,blokusFirstMove(g,seat),cornerFor(seat,g.size));
+  if(!check.ok) throw new GameError(check.reason||"そこには置けません");
+  for(const [x,y] of cells) g.board[y*g.size+x]=seat;
+  g.remaining[seat][piece]=false;
+  g.lastPiece[seat]=piece; g.lastCells=cells; g.lastSeat=seat; g.moveCount+=1;
+  pushLog(room, seat, seatName(room,seat)+": "+cells.length+"マスのピースを配置（残り"+blokusRemaining(g,seat).length+"個）");
+  g.turn=(g.turn+1)%4;
+  blokusAdvance(room);
+}
+function cpuBlokusTurn(room, seat){
+  const g = room.g, options = blokusLegal(g,seat);
+  if(options.length===0){ blokusAdvance(room); return; }
+  let best=null, bestScore=-Infinity;
+  const stride = options.length>900 ? Math.ceil(options.length/900) : 1;
+  for(let i=0;i<options.length;i+=stride){
+    const s = placementScore(g.board,g.size,seat,options[i].cells);
+    if(s>bestScore){ bestScore=s; best=options[i]; }
+  }
+  if(best) applyBlokusMove(room, seat, {type:"b-place", piece:best.piece, cells:best.cells});
+}
+
+/* ---------- 部屋（ホスト側の状態管理） ---------- */
+function newRoom(game, hostName, yachtOptions){
+  const meta = GAME_META[game];
+  const seats = Array(meta.maxSeats).fill(null);
+  seats[0] = { name:hostName, kind:"human", connected:true };
+  return { game, status:"lobby", host:0, seats, log:[], g:null,
+    yachtOptions:{...DEFAULT_YACHT_OPTIONS, ...(yachtOptions||{})}, gameCount:0 };
+}
+function addCpuSeat(room){
+  const idx = room.seats.findIndex(s=>!s);
+  if(idx<0) return false;
+  let name = randomName(), guard=0;
+  while(room.seats.some(s=>s && s.name===name) && guard++<20) name = randomName();
+  room.seats[idx] = { name, kind:"cpu", connected:true };
+  return true;
+}
+function startGame(room){
+  const meta = GAME_META[room.game];
+  if(room.game==="blokus") while(activeSeats(room.seats).length<4) addCpuSeat(room);
+  const act = activeSeats(room.seats);
+  if(act.length < meta.minPlayers) throw new GameError("プレイヤーが足りません（最低"+meta.minPlayers+"人）");
+  room.gameCount += 1;
+  // 先手はゲームごとにローテーション（ブロックスは色＝席固定なので席0から）
+  const rot = act.length ? (room.gameCount-1) % act.length : 0;
+  const order = act.slice(rot).concat(act.slice(0,rot));
+  if(room.game==="yacht") room.g = initYacht(order, meta.maxSeats, room.yachtOptions);
+  else if(room.game==="nimmt") room.g = initNimmt(order, meta.maxSeats);
+  else room.g = initBlokus();
+  room.status = "playing";
+  pushLog(room, null, meta.label+"開始！ "+act.map(s=>seatName(room,s)).join(" / "));
+  if(room.game==="blokus") blokusAdvance(room);
+}
+/* 席ごとにマスクした表示用状態（手札は本人分だけ） */
+function maskView(room, yourSeat){
+  const view = JSON.parse(JSON.stringify(room));
+  view.yourSeat = yourSeat;
+  if(view.g && view.g.kind==="nimmt"){
+    view.g.handCounts = view.g.hands.map(h=>h.length);
+    view.g.chosenFlags = view.g.chosen.map(c=>c!==null);
+    view.g.hands = view.g.hands.map((h,i)=> i===yourSeat ? h : []);
+    view.g.chosen = view.g.chosen.map((c,i)=> i===yourSeat ? c : null);
+  }
+  return view;
+}
+function applyMove(room, seat, move){
+  if(!move || typeof move.type!=="string") throw new GameError("不明な手です");
+  if(move.type.startsWith("y-")){ if(room.game!=="yacht") throw new GameError("ヨットの手ではありません"); applyYachtMove(room,seat,move); }
+  else if(move.type.startsWith("n-")){ if(room.game!=="nimmt") throw new GameError("ニムトの手ではありません"); applyNimmtMove(room,seat,move); }
+  else if(move.type.startsWith("b-")){ if(room.game!=="blokus") throw new GameError("ブロックスの手ではありません"); applyBlokusMove(room,seat,move); }
+  else throw new GameError("不明な手です");
+}
+/* 次に動くべきCPU席（なければnull） */
+function cpuActor(room){
+  if(room.status!=="playing" || !room.g) return null;
+  let seat = null;
+  if(room.game==="yacht") seat = yachtCurrentSeat(room.g);
+  else if(room.game==="blokus") seat = room.g.turn;
+  else return null; // ニムトのCPUは解決時にまとめて動く
+  return (room.seats[seat] && room.seats[seat].kind==="cpu") ? seat : null;
+}
+
+/* ---------- アプリ状態 ---------- */
+const PEER_PREFIX = "muse-games-v1-";
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const makeCode = () => Array.from({length:6},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join("");
+
+const app = {
+  screen:"home",          // home | room
+  mode:null,              // solo | host | guest
+  myName:"",
+  room:null,              // ホスト/ソロ: 本物の部屋状態
+  view:null,              // 表示用（マスク済み）
+  code:null,
+  peer:null, conns:{},    // host: seat -> DataConnection
+  hostConn:null,          // guest: ホストへの接続
+  statusMsg:"", errorMsg:"",
+  cpuTimer:null,
+  // ローカルUI状態
+  ui:{ nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:false },
+  lastDiceKey:"", lastResolveKey:"",
+};
+const $app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer=null;
+function toast(msg){
+  const slot = document.getElementById("toast-slot");
+  slot.innerHTML = '<div class="toast">'+esc(msg)+"</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ slot.innerHTML=""; }, 3200);
+}
+function peerAvailable(){ return typeof window.Peer === "function"; }
+
+/* ---------- ホスト/ソロ共通: 状態変更後の処理 ---------- */
+function afterChange(){
+  if(app.mode==="host") broadcast();
+  if(app.mode==="host" || app.mode==="solo"){
+    app.view = maskView(app.room, 0);
+  }
+  render();
+  scheduleCpu();
+}
+function broadcast(){
+  for(const seatStr of Object.keys(app.conns)){
+    const seat = Number(seatStr), conn = app.conns[seatStr];
+    if(conn && conn.open){
+      try{ conn.send({t:"view", view:maskView(app.room, seat)}); }catch(e){}
+    }
+  }
+}
+function scheduleCpu(){
+  clearTimeout(app.cpuTimer);
+  if(!app.room || (app.mode!=="host" && app.mode!=="solo")) return;
+  const actor = cpuActor(app.room);
+  if(actor===null) return;
+  app.cpuTimer = setTimeout(()=>{
+    if(!app.room) return;
+    const a = cpuActor(app.room);
+    if(a===null) return;
+    try{
+      if(app.room.game==="yacht") cpuYachtStep(app.room, a);
+      else if(app.room.game==="blokus") cpuBlokusTurn(app.room, a);
+    }catch(e){ /* CPUの手が弾かれたら止める */ return; }
+    afterChange();
+  }, app.room.game==="yacht" ? 750 : 650);
+}
+function hostApplyMove(seat, move){
+  try{ applyMove(app.room, seat, move); }
+  catch(e){
+    if(seat===0) toast(e.message||"その手はできません");
+    else if(app.conns[seat] && app.conns[seat].open){
+      try{ app.conns[seat].send({t:"error", message:e.message||"その手はできません"}); }catch(_){}
+    }
+    return;
+  }
+  afterChange();
+}
+function hostLobbyOp(op, arg){
+  const room = app.room;
+  try{
+    if(op==="addCpu"){ if(!addCpuSeat(room)) throw new GameError("空き席がありません"); }
+    else if(op==="removeCpu"){
+      const idx = room.seats.map((s,i)=>s&&s.kind==="cpu"?i:-1).filter(i=>i>=0).pop();
+      if(idx===undefined) throw new GameError("CPUがいません");
+      room.seats[idx]=null;
+    }
+    else if(op==="start" || op==="rematch"){ startGame(room); resetUi(); }
+    else if(op==="toLobby"){ room.status="lobby"; room.g=null; pushLog(room,null,"ロビーに戻りました"); resetUi(); }
+    else if(op==="yachtOptions"){ room.yachtOptions = {...room.yachtOptions, ...arg}; }
+    else if(op==="cpuTakeover"){
+      const s = room.seats[arg];
+      if(s && s.kind==="human" && arg!==0){
+        pushLog(room, arg, seatName(room,arg)+" の席をCPUが引き継ぎました");
+        s.kind="cpu"; s.connected=true;
+        if(room.game==="nimmt") nimmtMaybeResolve(room);
+        if(room.game==="blokus") blokusAdvance(room);
+      }
+    }
+  }catch(e){ toast(e.message||"できませんでした"); return; }
+  afterChange();
+}
+function resetUi(){
+  app.ui = { nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:app.ui.showLog };
+  app.lastDiceKey=""; app.lastResolveKey="";
+}
+
+/* ---------- ソロ開始 ---------- */
+function startSolo(game, yachtOptions){
+  leaveRoom(true);
+  app.mode="solo"; app.code=null;
+  app.room = newRoom(game, app.myName, yachtOptions);
+  const target = GAME_META[game].quickCpuTotal;
+  while(activeSeats(app.room.seats).length < target) addCpuSeat(app.room);
+  startGame(app.room);
+  app.screen="room"; resetUi();
+  afterChange();
+}
+
+/* ---------- ホスト開始（部屋を作る） ---------- */
+function createRoom(game, yachtOptions){
+  if(!peerAvailable()){ toast("接続ライブラリを読み込めませんでした。通信環境を確認して再読み込みしてね"); return; }
+  leaveRoom(true);
+  app.mode="host"; app.screen="room";
+  app.room = newRoom(game, app.myName, yachtOptions);
+  app.code = makeCode();
+  app.statusMsg = "部屋を作成中…";
+  app.view = maskView(app.room, 0);
+  render();
+  openHostPeer(0);
+}
+function openHostPeer(retry){
+  const peer = new Peer(PEER_PREFIX + app.code, { debug:0 });
+  app.peer = peer;
+  peer.on("open", ()=>{
+    app.statusMsg = "";
+    render();
+  });
+  peer.on("connection", conn=>{
+    let seat = null;
+    conn.on("data", data=>{
+      if(!data || typeof data!=="object") return;
+      if(data.t==="join"){
+        if(seat!==null) return;
+        const idx = app.room.seats.findIndex(s=>!s);
+        if(idx<0){ try{ conn.send({t:"error", message:"部屋が満員です"}); }catch(e){} setTimeout(()=>conn.close(),300); return; }
+        if(app.room.status==="playing"){ try{ conn.send({t:"error", message:"ゲームが始まっているため参加できません。ロビーに戻るまで待ってね"}); }catch(e){} setTimeout(()=>conn.close(),300); return; }
+        seat = idx;
+        const name = String(data.name||"").slice(0,20).trim() || randomName();
+        app.room.seats[seat] = { name, kind:"human", connected:true };
+        app.conns[seat] = conn;
+        pushLog(app.room, seat, name+" が参加しました");
+        try{ conn.send({t:"welcome", seat, code:app.code}); }catch(e){}
+        afterChange();
+      }
+      else if(data.t==="move" && seat!==null){
+        hostApplyMove(seat, data.move);
+      }
+    });
+    conn.on("close", ()=>{
+      if(seat!==null && app.room && app.room.seats[seat] && app.room.seats[seat].kind==="human"){
+        app.room.seats[seat].connected = false;
+        delete app.conns[seat];
+        pushLog(app.room, seat, seatName(app.room,seat)+" の接続が切れました");
+        afterChange();
+      }
+    });
+    conn.on("error", ()=>{});
+  });
+  peer.on("error", err=>{
+    if(err && err.type==="unavailable-id" && retry<5){
+      // コード衝突: 別のコードで作り直す
+      app.code = makeCode();
+      try{ peer.destroy(); }catch(e){}
+      openHostPeer(retry+1);
+      return;
+    }
+    app.statusMsg = "";
+    app.errorMsg = "接続サーバーにつながりませんでした（"+(err&&err.type||"error")+"）。通信環境を確認してもう一度試してね。";
+    render();
+  });
+  peer.on("disconnected", ()=>{ try{ peer.reconnect(); }catch(e){} });
+}
+
+/* ---------- ゲスト参加 ---------- */
+function joinRoom(code){
+  if(!peerAvailable()){ toast("接続ライブラリを読み込めませんでした。通信環境を確認して再読み込みしてね"); return; }
+  leaveRoom(true);
+  app.mode="guest"; app.screen="room"; app.code=code;
+  app.view=null; app.errorMsg="";
+  app.statusMsg = "部屋 "+code+" に接続中…";
+  render();
+  const peer = new Peer({ debug:0 });
+  app.peer = peer;
+  let settled = false;
+  const fail = msg=>{
+    if(settled) return; settled = true;
+    app.statusMsg=""; app.errorMsg=msg; render();
+  };
+  const timeout = setTimeout(()=>fail("接続がタイムアウトしました。コードが正しいか、ホストが部屋を開いているか確認してね。"), 15000);
+  peer.on("open", ()=>{
+    const conn = peer.connect(PEER_PREFIX + code, { reliable:true });
+    app.hostConn = conn;
+    conn.on("open", ()=>{
+      try{ conn.send({t:"join", name:app.myName}); }catch(e){}
+    });
+    conn.on("data", data=>{
+      if(!data || typeof data!=="object") return;
+      if(data.t==="welcome"){
+        settled = true; clearTimeout(timeout);
+        app.statusMsg = "";
+        toast("部屋に参加しました！");
+      }
+      else if(data.t==="view"){
+        settled = true; clearTimeout(timeout);
+        app.statusMsg = "";
+        app.view = data.view;
+        render();
+      }
+      else if(data.t==="error"){
+        if(!app.view) fail(data.message||"参加できませんでした");
+        else toast(data.message||"エラー");
+      }
+    });
+    conn.on("close", ()=>{
+      clearTimeout(timeout);
+      if(app.mode==="guest"){
+        app.errorMsg = "ホストとの接続が切れました。ホストが部屋を閉じたか、通信が途切れた可能性があります。";
+        app.statusMsg = "";
+        render();
+      }
+    });
+    conn.on("error", ()=>{});
+  });
+  peer.on("error", err=>{
+    clearTimeout(timeout);
+    if(err && err.type==="peer-unavailable")
+      fail("そのコードの部屋が見つかりませんでした。コードを確認してね（ホストが部屋を開いている必要があります）。");
+    else if(!app.view)
+      fail("接続できませんでした（"+(err&&err.type||"error")+"）。通信環境を確認してもう一度試してね。");
+  });
+  peer.on("disconnected", ()=>{ try{ peer.reconnect(); }catch(e){} });
+}
+
+/* ---------- 退出 ---------- */
+function leaveRoom(silent){
+  clearTimeout(app.cpuTimer);
+  if(app.hostConn){ try{ app.hostConn.close(); }catch(e){} app.hostConn=null; }
+  for(const k of Object.keys(app.conns)){ try{ app.conns[k].close(); }catch(e){} }
+  app.conns = {};
+  if(app.peer){ try{ app.peer.destroy(); }catch(e){} app.peer=null; }
+  app.room=null; app.view=null; app.mode=null; app.code=null;
+  app.statusMsg=""; app.errorMsg="";
+  if(!silent){ app.screen="home"; resetUi(); render(); }
+}
+
+/* ---------- 自分の手の送信 ---------- */
+function sendMove(move){
+  if(app.mode==="guest"){
+    if(app.hostConn && app.hostConn.open){
+      try{ app.hostConn.send({t:"move", move}); }catch(e){ toast("送信できませんでした"); }
+    } else toast("ホストと接続されていません");
+  } else if(app.mode==="host" || app.mode==="solo"){
+    hostApplyMove(0, move);
+  }
+}
+
+/* ---------- 描画 ---------- */
+function render(){
+  if(app.screen==="home") renderHome();
+  else renderRoom();
+}
+let homeYachtOptions = {...DEFAULT_YACHT_OPTIONS};
+function yachtOptionsHtml(opts, prefix){
+  const seg = (key, choices) =>
+    '<span class="seg" role="group">' + choices.map(([val,label]) =>
+      '<button type="button" data-action="yopt" data-prefix="'+prefix+'" data-key="'+key+'" data-val="'+val+'" class="'+(String(opts[key])===String(val)?"on":"")+'">'+label+"</button>"
+    ).join("") + "</span>";
+  return '<div>'
+    + '<div class="opt-row"><span>フルハウスの得点</span>' + seg("fullHouse",[["sum","出目の合計"],["fixed25","固定25点"]]) + "</div>"
+    + '<div class="opt-row"><span>2回目以降のヨットボーナス</span>' + seg("yahtzeeBonus",[[0,"なし"],[50,"+50"],[100,"+100"]]) + "</div>"
+    + '<div class="opt-row"><span>余ったロールの持ち越し</span>' + seg("rollCarryover",[[false,"なし"],[true,"あり（最大+3）"]]) + "</div>"
+    + "</div>";
+}
+function renderHome(){
+  const cards = Object.keys(GAME_META).map(key=>{
+    const m = GAME_META[key];
+    return '<section class="card-pop game-card">'
+      + '<div class="gtitle"><span class="gicon">'+m.icon+'</span>'+m.label
+      + '<span class="dim small bold">最大'+m.maxSeats+'人</span></div>'
+      + '<div class="dim small">'+m.desc+"</div>"
+      + (key==="yacht" ? '<details class="howto"><summary>ヨットのハウスルール設定</summary>'+yachtOptionsHtml(homeYachtOptions,"home")+"</details>" : "")
+      + '<div class="row">'
+      + '<button class="btn-pop btn-primary grow" data-action="solo" data-game="'+key+'">CPUと対戦（ソロ）</button>'
+      + '<button class="btn-pop grow" data-action="create" data-game="'+key+'">部屋を作る</button>'
+      + "</div></section>";
+  }).join("");
+  $app.innerHTML =
+    '<h1>対人ゲーム集 <span class="dim" style="font-size:.95rem">公開版プロトタイプ</span></h1>'
+    + '<p class="dim small" style="margin:.2rem 0 14px">ヨット・ブロックス・ニムト。部屋を作ってコードを友達に伝えると、ブラウザ同士が直接つながって対戦できるよ。</p>'
+    + '<div class="stack">'
+    + '<section class="card-pop"><h2>あなたの名前</h2>'
+    + '<div class="row"><input type="text" id="name-input" maxlength="20" placeholder="名前を入力" value="'+esc(app.myName)+'" style="flex:1;min-width:140px" />'
+    + '<button class="btn-pop" data-action="random-name">🎲 ランダム</button></div></section>'
+    + cards
+    + '<section class="card-pop"><h2>部屋コードで参加</h2>'
+    + '<div class="row"><input type="text" id="code-input" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:140px" />'
+    + '<button class="btn-pop btn-primary" data-action="join">参加する</button></div>'
+    + '<p class="dim small" style="margin:8px 0 0">友達が作った部屋の6文字コードを入れてね。</p></section>'
+    + '<section class="card-pop"><details class="howto"><summary>遊び方とプロトタイプの制限</summary><ul class="small" style="margin:.4rem 0;padding-left:1.2em">'
+    + "<li>「部屋を作る」と6文字のコードが出るよ。このページのリンクとコードを友達に伝えて、友達は「部屋コードで参加」から入ってね。</li>"
+    + "<li>部屋の状態は<b>ホスト（部屋を作った人）のブラウザ</b>が管理します。ホストがタブを閉じると部屋は終わります。</li>"
+    + "<li>手札（ニムト）は本人にだけ送られるので、相手には見えません。</li>"
+    + "<li>空き席はCPUで埋められます。ブロックスは開始時に自動で4人そろいます。</li>"
+    + "<li>接続はブラウザ同士の直接通信（WebRTC）です。回線やネットワーク環境によってはつながらない場合があります。その場合はソロ対戦で試してね。</li>"
+    + "<li>途中で切断した人の席は、ホストがCPUに引き継げます。再参加（同じ席に戻る）は未対応です。</li>"
+    + "</ul></details></section>"
+    + "</div>";
+  const ni = document.getElementById("name-input");
+  ni.addEventListener("input", ()=>{ app.myName = ni.value; });
+}
+function ensureName(){
+  const ni = document.getElementById("name-input");
+  if(ni) app.myName = ni.value.trim();
+  if(!app.myName){ app.myName = randomName(); }
+  return app.myName;
+}
+
+function playerChips(view, turnSeat){
+  return '<div class="players">' + view.seats.map((s,i)=>{
+    if(!s) return view.status==="lobby" ? '<span class="pchip dim">空き席</span>' : "";
+    const c = SEAT_COLORS[i];
+    let tags = "";
+    if(i===view.yourSeat) tags += '<span class="tag">あなた</span>';
+    if(s.kind==="cpu") tags += '<span class="tag">CPU</span>';
+    if(s.kind==="human" && s.connected===false) tags += '<span class="tag" style="color:var(--danger)">切断</span>';
+    let extra = "";
+    if(view.g && view.g.kind==="nimmt") extra = ' <span class="tag">牛頭'+view.g.bulls[i]+"</span>";
+    if(view.g && view.g.kind==="blokus") extra = ' <span class="tag">残り'+blokusRemaining(view.g,i).length+"個</span>";
+    let takeover = "";
+    if(app.mode==="host" && s.kind==="human" && s.connected===false && i!==0)
+      takeover = ' <button class="btn-pop btn-sm" data-action="takeover" data-seat="'+i+'">CPUに交代</button>';
+    return '<span class="pchip'+(turnSeat===i?" turn":"")+'" style="border-color:'+c.main+'">'
+      + '<span class="dot" style="background:'+c.main+'"></span>' + esc(s.name) + tags + extra + takeover + "</span>";
+  }).join("") + "</div>";
+}
+function logHtml(view){
+  const entries = view.log.slice(-10).reverse();
+  if(!entries.length) return "";
+  return '<details class="howto" '+(app.ui.showLog?"open":"")+'><summary class="small">対戦ログ</summary><div class="log">'
+    + entries.map(e=>'<div>'+(e.seat!==null&&e.seat!==undefined?'<span class="dot" style="background:'+SEAT_COLORS[e.seat].main+';width:9px;height:9px;margin-top:4px"></span>':'<span style="width:9px"></span>')
+      + "<span>"+esc(e.text)+"</span></div>").join("")
+    + "</div></details>";
+}
+function resultHtml(view){
+  if(view.status!=="finished") return "";
+  const last = [...view.log].reverse().find(e=>e.text.indexOf("🏆")===0);
+  let html = '<div class="result pop-in">'+esc(last ? last.text : "ゲーム終了！")+"</div>";
+  if(app.mode==="host" || app.mode==="solo"){
+    html += '<div class="row" style="margin-bottom:12px">'
+      + '<button class="btn-pop btn-primary grow" data-action="rematch">もう一回</button>'
+      + (app.mode==="host" ? '<button class="btn-pop grow" data-action="to-lobby">ロビーへ戻る</button>' : "")
+      + "</div>";
+  } else {
+    html += '<p class="dim small" style="text-align:center">ホストが次のゲームを始めるのを待ってね</p>';
+  }
+  return html;
+}
+function renderRoom(){
+  const view = app.view;
+  const meta = view ? GAME_META[view.game] : null;
+  let html = '<div class="topbar">';
+  if(meta) html += '<span class="chip bold">'+meta.icon+" "+meta.label+"</span>";
+  if(app.mode==="host" && app.code)
+    html += '<button class="code-badge" data-action="copy-code" title="タップでコピー">コード: '+app.code+" ⧉</button>";
+  if(app.mode==="guest" && app.code) html += '<span class="chip">コード: '+app.code+"</span>";
+  if(app.mode==="solo") html += '<span class="chip">ソロ対戦</span>';
+  html += '<span class="grow"></span><button class="btn-pop btn-sm btn-ghost" data-action="leave">退出</button></div>';
+  if(app.errorMsg) html += '<div class="banner err">'+esc(app.errorMsg)+'</div>';
+  if(app.statusMsg) html += '<div class="banner">'+esc(app.statusMsg)+"</div>";
+  if(!view){
+    html += '<div class="card-pop" style="text-align:center;padding:28px 16px"><div style="font-size:2rem">⏳</div><p class="bold">接続しています…</p></div>';
+    $app.innerHTML = html;
+    return;
+  }
+  if(view.status==="lobby") html += lobbyHtml(view);
+  else {
+    html += resultHtml(view);
+    if(view.game==="yacht") html += yachtHtml(view);
+    else if(view.game==="nimmt") html += nimmtHtml(view);
+    else if(view.game==="blokus") html += blokusHtml(view);
+  }
+  html += logHtml(view);
+  $app.innerHTML = html;
+  const det = $app.querySelector("details.howto");
+  if(det) det.addEventListener("toggle", ()=>{ app.ui.showLog = det.open; });
+}
+function lobbyHtml(view){
+  const meta = GAME_META[view.game];
+  const act = activeSeats(view.seats);
+  let html = '<section class="card-pop stack" style="gap:10px"><h2>ロビー</h2>'
+    + playerChips(view, null);
+  if(app.mode==="host"){
+    html += '<p class="small dim" style="margin:0">コード <b style="letter-spacing:.15em">'+app.code+'</b> を友達に伝えて参加してもらってね。空き席はCPUでも埋められるよ。</p>'
+      + '<div class="row"><button class="btn-pop" data-action="add-cpu" '+(act.length>=meta.maxSeats?"disabled":"")+'>CPUを追加</button>'
+      + '<button class="btn-pop" data-action="remove-cpu" '+(view.seats.some(s=>s&&s.kind==="cpu")?"":"disabled")+'>CPUを減らす</button></div>';
+    if(view.game==="yacht") html += yachtOptionsHtml(view.yachtOptions, "lobby");
+    const canStart = view.game==="blokus" ? act.length>=1 : act.length>=meta.minPlayers;
+    html += '<button class="btn-pop btn-primary" data-action="start" '+(canStart?"":"disabled")+' style="font-size:1.05rem;padding:.7rem 1rem">ゲーム開始'
+      + (view.game==="blokus" && act.length<4 ? "（空きはCPU）" : "") + "</button>";
+    if(!canStart) html += '<p class="small dim" style="margin:0">開始には最低'+meta.minPlayers+"人必要だよ（CPU追加でもOK）</p>";
+  } else {
+    html += '<p class="small dim" style="margin:0">ホストがゲームを開始するのを待ってね…</p>';
+    if(view.game==="yacht"){
+      const o = view.yachtOptions;
+      html += '<p class="small" style="margin:0">ハウスルール: フルハウス='+(o.fullHouse==="fixed25"?"固定25点":"出目の合計")
+        + " / ヨットボーナス="+(o.yahtzeeBonus?("+"+o.yahtzeeBonus):"なし")
+        + " / ロール持ち越し="+(o.rollCarryover?"あり":"なし")+"</p>";
+    }
+  }
+  html += "</section>";
+  return html;
+}
+
+/* ---------- ヨット画面 ---------- */
+const PIP_POS = {1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],
+  4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],
+  6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+function dieHtml(v, i, held, rolling, canHold){
+  if(v===0) return '<button class="die empty" disabled>?</button>';
+  const pips = PIP_POS[v].map(([x,y])=>'<span class="pip" style="left:'+x+"%;top:"+y+'%"></span>').join("");
+  return '<button class="die'+(held?" held":"")+(rolling&&!held?" dice-rolling":"")+'" data-action="hold" data-index="'+i+'" '
+    + (canHold?"":"disabled") + ' aria-label="ダイス'+v+(held?"（キープ中）":"")+'">'+pips+"</button>";
+}
+function yachtHtml(view){
+  const g = view.g, me = view.yourSeat;
+  const turnSeat = view.status==="playing" ? yachtCurrentSeat(g) : null;
+  const myTurn = turnSeat===me && view.status==="playing";
+  const diceKey = g.dice.join(",")+":"+g.turnPos+":"+g.round;
+  const rolling = g.hasRolled && diceKey!==app.lastDiceKey;
+  app.lastDiceKey = diceKey;
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">ラウンド '+g.round+" / 12</span>"
+    + '<span class="dim small">'+(view.status==="finished" ? "終了" :
+        myTurn ? (g.hasRolled ? "キープするダイスを選ぶか、役を選んでね" : "ダイスを振ってね！") :
+        esc(seatName(view,turnSeat))+" の番…")+"</span></div>"
+    + playerChips(view, turnSeat)
+    + '<section class="card-pop" style="padding:12px">'
+    + '<div class="dice-row">' + g.dice.map((v,i)=>dieHtml(v,i,g.holds[i],rolling,myTurn&&g.hasRolled&&g.rollsLeft>0)).join("") + "</div>"
+    + '<div style="text-align:center" class="small dim">'
+    + (g.hasRolled ? "役: <b>"+handLabel(g.dice)+"</b> ・ " : "")
+    + "残りロール "+g.rollsLeft+" 回"+(g.rollsAllowed>3?"（持ち越し込み）":"")
+    + (myTurn&&g.hasRolled&&g.rollsLeft>0 ? " ・ ダイスをタップでキープ" : "")
+    + "</div>"
+    + '<div class="row" style="justify-content:center;margin-top:8px">'
+    + '<button class="btn-pop btn-primary" data-action="roll" '+(myTurn&&g.rollsLeft>0?"":"disabled")+' style="font-size:1.05rem;padding:.6rem 1.6rem">🎲 振る（あと'+g.rollsLeft+"回）</button>"
+    + "</div></section>";
+  // スコア表
+  const order = g.order;
+  html += '<section class="card-pop" style="padding:10px 12px;margin-top:12px;overflow-x:auto"><table class="score-table"><thead><tr><th style="text-align:left">役</th>'
+    + order.map(s=>'<th class="'+(s===me?"me-col":"")+'"><span class="dot" style="background:'+SEAT_COLORS[s].main+';display:inline-block;vertical-align:-2px;margin-right:4px"></span>'+esc(seatName(view,s))+(s===me?"（あなた）":"")+"</th>").join("")
+    + "</tr></thead><tbody>";
+  for(const cat of YACHT_CATEGORIES){
+    html += '<tr><td class="cat">'+cat.label+'<span class="hint">'+cat.hint+"</span></td>"
+      + order.map(s=>{
+          const v = g.scores[s][cat.id];
+          const cls = s===me ? ' class="me-col"' : "";
+          if(v!==null) return "<td"+cls+'><span class="filled">'+v+"</span></td>";
+          if(s===me && myTurn && g.hasRolled){
+            const p = previewScore(g, me, cat.id);
+            return "<td"+cls+'><button class="preview" data-action="score" data-cat="'+cat.id+'">'+p.points+(p.bonus?" (+"+p.bonus+")":"")+"</button></td>";
+          }
+          return "<td"+cls+'><span class="dim">–</span></td>';
+        }).join("") + "</tr>";
+  }
+  html += '<tr><td class="cat">上段ボーナス<span class="hint">上段63点以上で+35</span></td>'
+    + order.map(s=>{ const t=yachtTotals(g.scores[s]);
+        return '<td'+(s===me?' class="me-col"':"")+">"+(t.bonus?'<span class="filled">+35</span>':'<span class="dim small">上段 '+t.upper+"/63</span>")+"</td>"; }).join("")
+    + "</tr>";
+  html += '<tr class="total"><td class="cat">合計</td>'
+    + order.map(s=>'<td'+(s===me?' class="me-col"':"")+">"+yachtTotals(g.scores[s]).total+"</td>").join("")
+    + "</tr></tbody></table></section>";
+  return html;
+}
+
+/* ---------- ニムト画面 ---------- */
+function nimmtCardHtml(card, extraClass){
+  const b = bullheads(card);
+  const cls = card===55 ? "royal" : b>=5 ? "hot" : b===3 ? "warm" : "";
+  return '<div class="ncard '+cls+(extraClass?" "+extraClass:"")+'"><span class="num">'+card+'</span>'
+    + '<span class="pips">'+"🐂".repeat(b)+"</span></div>";
+}
+function nimmtHtml(view){
+  const g = view.g, me = view.yourSeat;
+  const myHand = g.hands[me] || [];
+  const iChose = g.chosen[me]!==null && g.chosen[me]!==undefined;
+  const rowChoiceSeat = (g.phase==="rowChoice" && g.pending.length) ? g.pending[0].seat : null;
+  const iPickRow = rowChoiceSeat===me && view.status==="playing";
+  const resolveKey = JSON.stringify(g.lastResolve)+":"+g.round+":"+g.trick;
+  const animate = resolveKey!==app.lastResolveKey && g.lastResolve.length>0;
+  app.lastResolveKey = resolveKey;
+  const placedCards = new Set(g.lastResolve.map(e=>e.card));
+  const takenRows = new Set(g.lastResolve.filter(e=>e.tookRow).map(e=>e.row));
+
+  let status;
+  if(view.status==="finished") status = "終了";
+  else if(g.phase==="rowChoice")
+    status = iPickRow ? "あなたの "+g.pending[0].card+" は置ける列がない！ 引き取る列をタップしてね"
+                      : esc(seatName(view,rowChoiceSeat))+" が引き取る列を選んでいます…";
+  else if(iChose) status = "選択済み。他のプレイヤーを待っています…";
+  else status = "手札から1枚選んでね";
+
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">ラウンド '+g.round+" ・ "+g.trick+"枚目 / 10枚</span>"
+    + '<span class="dim small">牛頭66個で終了・少ない人が勝ち</span></div>'
+    + playerChips(view, rowChoiceSeat)
+    + '<div class="nimmt-rows">';
+  g.rows.forEach((row,ri)=>{
+    const slots = [0,1,2,3,4].map(si=>{
+      const card = row[si];
+      if(card===undefined) return '<div class="nslot"></div>';
+      const isNew = animate && placedCards.has(card) && si===row.length-1;
+      return '<div class="nslot" style="border:none">'+nimmtCardHtml(card, isNew?"nimmt-place":"")+"</div>";
+    }).join("");
+    const inner = '<span class="rlabel">列'+(ri+1)+'<br><span class="bulls">牛頭'+rowBullheads(row)+"</span></span>"
+      + '<span class="nslots">'+slots+"</span>";
+    if(iPickRow)
+      html += '<button class="nrow pickable'+(animate&&takenRows.has(ri)?" nimmt-row-flash":"")+'" data-action="pick-row" data-row="'+ri+'">'+inner+"</button>";
+    else
+      html += '<div class="nrow'+(animate&&takenRows.has(ri)?" nimmt-row-flash":"")+'">'+inner+"</div>";
+  });
+  html += "</div>";
+  if(g.lastResolve.length){
+    html += '<div class="resolve-chips"><span class="dim bold">直前のオープン:</span>'
+      + g.lastResolve.map(e=>'<span class="chip" style="border-color:'+SEAT_COLORS[e.seat].main+'">'
+        + esc(seatName(view,e.seat))+" "+e.card+" → 列"+(e.row+1)
+        + (e.tookRow ? ' <b style="color:var(--danger)">引き取り 牛頭'+e.taken+"</b>" : "") + "</span>").join("")
+      + "</div>";
+  }
+  // 選択状況
+  if(view.status==="playing" && g.phase==="choose"){
+    html += '<div class="resolve-chips">' + g.order.map(s=>{
+      const done = s===me ? iChose : (g.chosenFlags && g.chosenFlags[s]);
+      return '<span class="chip" style="border-color:'+SEAT_COLORS[s].main+';opacity:'+(done?1:.55)+'">'
+        + esc(seatName(view,s)) + (done ? " ✓選択済み" : " …考え中") + "</span>";
+    }).join("") + "</div>";
+  }
+  // 手札
+  if(view.status==="playing"){
+    const sel = app.ui.nimmtSel;
+    html += '<section class="card-pop" style="padding:12px;margin-top:10px">'
+      + '<div class="row" style="margin-bottom:9px"><span class="bold">'+status+"</span><span class='grow'></span>"
+      + (g.phase==="choose" && !iChose
+          ? '<button class="btn-pop btn-primary" data-action="play-card" '+(sel!==null&&myHand.includes(sel)?"":"disabled")+">"
+            + (sel!==null&&myHand.includes(sel) ? sel+" を出す" : "カードを選んでね") + "</button>"
+          : "")
+      + "</div>"
+      + '<div class="hand">'
+      + myHand.map(card=>'<button class="hcard'+(sel===card?" sel":"")+'" data-action="select-card" data-card="'+card+'" '
+          + (g.phase==="choose"&&!iChose?"":"disabled") + ' aria-label="カード'+card+'（牛頭'+bullheads(card)+'）">'
+          + nimmtCardHtml(card) + "</button>").join("")
+      + "</div></section>";
+  }
+  return html;
+}
+
+/* ---------- ブロックス画面 ---------- */
+function pieceGridHtml(cells, color, big){
+  const w = Math.max(...cells.map(c=>c[0]))+1, h = Math.max(...cells.map(c=>c[1]))+1;
+  const set = new Set(cells.map(([x,y])=>x+","+y));
+  let inner = "";
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++)
+    inner += '<i class="'+(set.has(x+","+y)?"":"off")+'"'+(set.has(x+","+y)?' style="background:'+color+'"':"")+"></i>";
+  return '<span class="piece-grid'+(big?" big":"")+'" style="grid-template-columns:repeat('+w+',auto)">'+inner+"</span>";
+}
+function blokusHtml(view){
+  const g = view.g, me = view.yourSeat;
+  const myTurn = view.status==="playing" && g.turn===me;
+  const myColor = SEAT_COLORS[me].main;
+  // ゴースト計算
+  let ghostCells = null, ghostOk = false, ghostReason = "";
+  const selPiece = app.ui.blokusPiece;
+  if(myTurn && selPiece!==null && g.remaining[me][selPiece] && app.ui.blokusGhost){
+    const orient = ORIENTATIONS[selPiece][app.ui.blokusOrient % ORIENTATIONS[selPiece].length];
+    const [gx,gy] = app.ui.blokusGhost;
+    ghostCells = orient.map(([x,y])=>[x+gx,y+gy]);
+    const check = checkPlacement(g.board,g.size,me,ghostCells,blokusFirstMove(g,me),cornerFor(me,g.size));
+    ghostOk = check.ok; ghostReason = check.reason||"";
+  }
+  const ghostSet = new Set((ghostCells||[]).map(([x,y])=>x+","+y));
+  const lastSet = new Set((g.lastCells||[]).map(([x,y])=>x+","+y));
+  const anchors = myTurn ? new Set((blokusFirstMove(g,me)?[cornerFor(me,g.size)]:anchorCells(g.board,g.size,me)).map(([x,y])=>x+","+y)) : new Set();
+
+  let status;
+  if(view.status==="finished") status = "終了";
+  else if(myTurn) status = blokusFirstMove(g,me) ? "あなたの番！ 最初のピースは自分の角（★）を覆ってね" : "あなたの番！ ピースを選んで盤をタップしてね";
+  else status = esc(seatName(view,g.turn))+" の番…";
+
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">'+status+"</span></div>"
+    + playerChips(view, view.status==="playing"?g.turn:null)
+    + '<div class="board-wrap"><div class="board" role="grid" aria-label="ブロックス盤">';
+  for(let y=0;y<20;y++) for(let x=0;x<20;x++){
+    const v = g.board[y*20+x];
+    const key = x+","+y;
+    let cls = "cell";
+    if(anchors.has(key) && v===-1) cls += " anchor";
+    if(lastSet.has(key)) cls += " last";
+    if(ghostSet.has(key)) cls += ghostOk ? " ghost-ok" : " ghost-ng";
+    const bg = v>=0 ? SEAT_COLORS[v].main
+      : ghostSet.has(key) ? myColor : "";
+    const op = (v<0 && ghostSet.has(key)) ? ";opacity:.55" : "";
+    html += '<button class="'+cls+'" data-action="cell" data-x="'+x+'" data-y="'+y+'" '
+      + (bg?'style="background:'+bg+op+'"':"") + ' aria-label="'+(x+1)+","+(y+1)+'"></button>';
+  }
+  html += "</div></div>";
+  // 操作バー
+  if(view.status==="playing"){
+    html += '<section class="card-pop" style="padding:12px;margin-top:12px">';
+    if(myTurn && selPiece!==null && g.remaining[me][selPiece]){
+      const orient = ORIENTATIONS[selPiece][app.ui.blokusOrient % ORIENTATIONS[selPiece].length];
+      html += '<div class="row" style="justify-content:center;margin-bottom:8px">'
+        + pieceGridHtml(orient, myColor, true)
+        + '<button class="btn-pop" data-action="rotate">↻ 回転</button>'
+        + '<button class="btn-pop" data-action="flip">⇋ 反転</button>'
+        + '<button class="btn-pop btn-primary" data-action="place" '+(ghostCells&&ghostOk?"":"disabled")+">ここに置く</button>"
+        + "</div>"
+        + '<p class="small dim" style="text-align:center;margin:0 0 8px">'
+        + (!ghostCells ? "盤をタップすると置く位置のプレビューが出るよ"
+           : ghostOk ? "置けるよ！「ここに置く」で確定"
+           : esc(ghostReason))
+        + "</p>";
+    } else if(myTurn){
+      html += '<p class="small dim" style="text-align:center;margin:0 0 8px">下のピースを選んでね（大きいピースから使うのがコツ）</p>';
+    }
+    html += '<div class="tray">'
+      + PIECES.map((cells,i)=>{
+          const left = g.remaining[me][i];
+          return '<button class="piece-btn'+(selPiece===i?" sel":"")+(left?"":" used")+'" data-action="piece" data-piece="'+i+'" '
+            + (myTurn&&left?"":"disabled") + ' aria-label="ピース'+(i+1)+"（"+cells.length+'マス）">'
+            + pieceGridHtml(normalizeCells(cells), myColor, false) + "</button>";
+        }).join("")
+      + "</div>"
+      + '<p class="small dim" style="text-align:center;margin:8px 0 0">残りピースのマス数が少ないほど高得点。全ピース配置で+15、最後が1マスならさらに+5。</p>'
+      + "</section>";
+  }
+  if(view.status==="finished"){
+    const scores = blokusScores(g);
+    html += '<section class="card-pop" style="margin-top:12px"><h2>最終スコア</h2>'
+      + [0,1,2,3].map(s=>'<div class="opt-row"><span><span class="dot" style="background:'+SEAT_COLORS[s].main+';display:inline-block;vertical-align:-2px;margin-right:6px"></span>'
+        + esc(seatName(view,s))+'</span><b>'+scores[s]+"点</b></div>").join("")
+      + "</section>";
+  }
+  return html;
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener("click", ev=>{
+  const el = ev.target.closest("[data-action]");
+  if(!el || el.disabled) return;
+  const action = el.dataset.action;
+  const view = app.view;
+  switch(action){
+    case "random-name": {
+      app.myName = randomName();
+      const ni = document.getElementById("name-input");
+      if(ni) ni.value = app.myName;
+      break;
+    }
+    case "solo": ensureName(); startSolo(el.dataset.game, homeYachtOptions); break;
+    case "create": ensureName(); createRoom(el.dataset.game, homeYachtOptions); break;
+    case "join": {
+      ensureName();
+      const ci = document.getElementById("code-input");
+      const code = (ci ? ci.value : "").trim().toUpperCase();
+      if(code.length!==6){ toast("6文字の部屋コードを入れてね"); break; }
+      joinRoom(code);
+      break;
+    }
+    case "leave": leaveRoom(false); break;
+    case "copy-code": {
+      const code = app.code;
+      if(navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(code).then(()=>toast("コード "+code+" をコピーしました"), ()=>toast("コード: "+code));
+      else toast("コード: "+code);
+      break;
+    }
+    case "yopt": {
+      const key = el.dataset.key;
+      let val = el.dataset.val;
+      if(key==="yahtzeeBonus") val = Number(val);
+      if(key==="rollCarryover") val = val==="true";
+      if(el.dataset.prefix==="home"){ homeYachtOptions[key]=val; renderHome(); }
+      else if(app.mode==="host") hostLobbyOp("yachtOptions", {[key]:val});
+      break;
+    }
+    case "add-cpu": hostLobbyOp("addCpu"); break;
+    case "remove-cpu": hostLobbyOp("removeCpu"); break;
+    case "start": hostLobbyOp("start"); break;
+    case "rematch":
+      if(app.mode==="solo"){ startGame(app.room); resetUi(); afterChange(); }
+      else hostLobbyOp("rematch");
+      break;
+    case "to-lobby": hostLobbyOp("toLobby"); break;
+    case "takeover": hostLobbyOp("cpuTakeover", Number(el.dataset.seat)); break;
+    /* ヨット */
+    case "roll": sendMove({type:"y-roll"}); break;
+    case "hold": sendMove({type:"y-hold", index:Number(el.dataset.index)}); break;
+    case "score": sendMove({type:"y-score", category:el.dataset.cat}); break;
+    /* ニムト */
+    case "select-card": {
+      const card = Number(el.dataset.card);
+      app.ui.nimmtSel = app.ui.nimmtSel===card ? null : card;
+      render();
+      break;
+    }
+    case "play-card": {
+      if(app.ui.nimmtSel!==null){
+        sendMove({type:"n-choose", card:app.ui.nimmtSel});
+        app.ui.nimmtSel = null;
+      }
+      break;
+    }
+    case "pick-row": sendMove({type:"n-row", row:Number(el.dataset.row)}); break;
+    /* ブロックス */
+    case "piece": {
+      app.ui.blokusPiece = Number(el.dataset.piece);
+      app.ui.blokusOrient = 0;
+      app.ui.blokusGhost = null;
+      render();
+      break;
+    }
+    case "rotate": {
+      const p = app.ui.blokusPiece;
+      if(p!==null){
+        // 回転: 現在の向きを90度回した形に一致する向きを探す
+        const cur = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+        const rotated = normalizeCells(cur.map(([x,y])=>[-y,x]));
+        const idx = ORIENTATIONS[p].findIndex(o=>cellsKey(o)===cellsKey(rotated));
+        if(idx>=0) app.ui.blokusOrient = idx;
+        render();
+      }
+      break;
+    }
+    case "flip": {
+      const p = app.ui.blokusPiece;
+      if(p!==null){
+        const cur = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+        const flipped = normalizeCells(cur.map(([x,y])=>[-x,y]));
+        const idx = ORIENTATIONS[p].findIndex(o=>cellsKey(o)===cellsKey(flipped));
+        if(idx>=0) app.ui.blokusOrient = idx;
+        render();
+      }
+      break;
+    }
+    case "cell": {
+      if(!view || view.game!=="blokus" || view.status!=="playing") break;
+      const g = view.g, me = view.yourSeat;
+      if(g.turn!==me || app.ui.blokusPiece===null) break;
+      const x = Number(el.dataset.x), y = Number(el.dataset.y);
+      const orient = ORIENTATIONS[app.ui.blokusPiece][app.ui.blokusOrient % ORIENTATIONS[app.ui.blokusPiece].length];
+      const w = Math.max(...orient.map(c=>c[0]))+1, h = Math.max(...orient.map(c=>c[1]))+1;
+      // タップ位置がピース中心になるよう配置。同じ位置を再タップ＆置けるなら確定。
+      const origin = [x - Math.floor(w/2), y - Math.floor(h/2)];
+      const prev = app.ui.blokusGhost;
+      if(prev && prev[0]===origin[0] && prev[1]===origin[1]){
+        const cells = orient.map(([cx,cy])=>[cx+origin[0], cy+origin[1]]);
+        if(checkPlacement(g.board,g.size,me,cells,blokusFirstMove(g,me),cornerFor(me,g.size)).ok){
+          sendMove({type:"b-place", piece:app.ui.blokusPiece, cells});
+          app.ui.blokusPiece=null; app.ui.blokusGhost=null; app.ui.blokusOrient=0;
+          break;
+        }
+      }
+      app.ui.blokusGhost = origin;
+      render();
+      break;
+    }
+    case "place": {
+      if(!view || view.game!=="blokus") break;
+      const p = app.ui.blokusPiece, ghost = app.ui.blokusGhost;
+      if(p===null || !ghost) break;
+      const orient = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+      const cells = orient.map(([cx,cy])=>[cx+ghost[0], cy+ghost[1]]);
+      sendMove({type:"b-place", piece:p, cells});
+      app.ui.blokusPiece=null; app.ui.blokusGhost=null; app.ui.blokusOrient=0;
+      break;
+    }
+  }
+});
+document.addEventListener("keydown", ev=>{
+  if(ev.key==="Enter" && ev.target && ev.target.id==="code-input"){
+    const btn = document.querySelector('[data-action="join"]');
+    if(btn) btn.click();
+  }
+});
+
+/* ---------- 初期化 ---------- */
+app.myName = randomName();
+render();
+</script>
+</body>
+</html>
