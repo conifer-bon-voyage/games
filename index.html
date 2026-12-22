@@ -216,6 +216,84 @@
   .resolve-chips{display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 2px; font-size:.78rem;}
   .resolve-chips .chip{padding:.15rem .55rem; min-height:1.7rem; font-size:.78rem;}
 
+  /* ---- ナナ ---- */
+  .nana-tray{
+    background:var(--surface); border:2px solid var(--ink); border-radius:18px;
+    box-shadow:0 4px 0 var(--shadow); padding:10px 12px 12px; margin-bottom:10px;
+  }
+  .nana-slots{display:flex; gap:10px; justify-content:center; margin-top:8px;}
+  .nana-card{
+    position:relative; border-radius:14px; padding:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; line-height:1.05; font-family:var(--font);
+    aspect-ratio:3/4.1;
+  }
+  .nana-card.big{width:min(24vw,92px);}
+  .nana-card.face{
+    background:#fffdf4; color:#2b2440; border:3px solid hsl(var(--hue,220) 72% 48%);
+    box-shadow:0 3px 0 var(--shadow);
+  }
+  .nana-card.face .num{font-size:2rem; font-weight:800; color:hsl(var(--hue,220) 72% 40%);}
+  .nana-card.face .animal{font-size:1.25rem; margin-top:2px;}
+  .nana-card.face.seven{background:linear-gradient(160deg,#fff3bf,#ffd166); border-color:#d99a00;}
+  .nana-card.face.seven .num{color:#8a5a00;}
+  .nana-card.slot-empty{
+    border:2.5px dashed var(--border); background:var(--surface-2); color:var(--dim);
+    font-size:1.5rem; font-weight:800; box-shadow:none;
+  }
+  @keyframes nana-flip{0%{transform:rotateY(88deg) scale(.92);opacity:.4}100%{transform:rotateY(0) scale(1);opacity:1}}
+  .nana-flip{animation:nana-flip .38s ease both;}
+  .nana-table{display:grid; gap:8px; justify-content:center;}
+  .nana-card.back{
+    width:100%; border:2.5px solid #14532d; color:#eafff1; font-weight:800;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.28) 1.5px, transparent 1.6px) 0 0/14px 14px,
+      linear-gradient(160deg,#22a35a,#14713d);
+    box-shadow:0 3px 0 var(--shadow); font-size:1.35rem;
+  }
+  .nana-card.back small{font-size:.62rem; letter-spacing:.14em; opacity:.9;}
+  .nana-card.taken{border:2px dashed var(--border); background:transparent; box-shadow:none; color:var(--dim); font-size:.8rem; font-weight:700;}
+  /* めくれた場札は元の位置に表向きで残す（どの場所の何か分かるように） */
+  .nana-card.revealed{width:100%; outline:3px solid var(--star); outline-offset:1px;}
+  .nana-card.revealed .num{font-size:1.7rem;}
+  .nana-card.revealed .animal{font-size:1.05rem;}
+  .nana-pos{position:absolute; top:3px; left:6px; font-size:.62rem; font-weight:800; opacity:.65; line-height:1;}
+  .nana-order{
+    position:absolute; top:-9px; right:-7px; width:21px; height:21px; border-radius:50%;
+    background:var(--star); color:#5c4300; border:2px solid var(--ink);
+    font-size:.72rem; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  button.nana-card.pickable{cursor:pointer; outline:3px solid var(--star); outline-offset:1px;}
+  button.nana-card.pickable:active{transform:translateY(2px);}
+  .nana-panel{
+    background:var(--surface); border:2px solid var(--border); border-radius:16px;
+    padding:9px 12px; margin-bottom:8px;
+  }
+  .nana-panel.turn{border-color:var(--star); box-shadow:0 0 0 2.5px var(--star);}
+  .nana-panel-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+  .set-chip{
+    display:inline-flex; align-items:center; gap:.25em; padding:.14rem .55rem; border-radius:9999px;
+    font-weight:800; font-size:.82rem; background:#fffdf4; color:#2b2440;
+    border:2.5px solid hsl(var(--hue,220) 72% 48%);
+  }
+  .set-chip.seven{background:linear-gradient(160deg,#fff3bf,#ffd166); border-color:#d99a00;}
+  .nana-ends{display:flex; align-items:center; gap:8px; margin-top:7px;}
+  .nana-end-btn{flex:none; min-width:4.6em;}
+  .nana-backs{display:flex; flex:1; justify-content:center; min-width:0; padding-left:10px;}
+  .nana-mini-back{
+    flex:none; width:21px; height:30px; margin-left:-10px; border-radius:5px;
+    border:2px solid #14532d; background:linear-gradient(160deg,#22a35a,#14713d);
+    color:#eafff1; font-size:.62rem; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+  .nana-hand{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:9px;}
+  .nana-hand .nana-card{width:min(15.5vw,62px);}
+  .nana-hand .nana-card.face .num{font-size:1.45rem;}
+  .nana-hand .nana-card.face .animal{font-size:1rem;}
+  .nana-hand .nana-card.mid{opacity:.72; box-shadow:none;}
+  .nana-end-wrap{display:flex; flex-direction:column; align-items:center; gap:3px;}
+  .nana-end-label{font-size:.68rem; font-weight:800; color:var(--dim);}
+  .nana-end-label.hot{color:var(--danger);}
+  @media (prefers-reduced-motion: reduce){ .nana-flip{animation:none;} }
+
   /* ---- ブロックス ---- */
   .board-wrap{display:flex; justify-content:center;}
   .board{
@@ -245,6 +323,13 @@
 
   @keyframes pop-in{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .pop-in{animation:pop-in .22s ease;}
+
+  .foot-row{display:flex; justify-content:center; margin-top:16px;}
+  .foot-mark{
+    background:none; border:none; color:var(--dim); opacity:.32;
+    font-size:.8rem; line-height:1; padding:12px 16px; min-height:0;
+  }
+  .foot-mark.on{color:var(--star); opacity:.95;}
 
   /* ---- すいGM（黒猫耳・チェック柄メイドのアバター） ---- */
   .gm-strip{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
@@ -301,7 +386,15 @@
     background:var(--surface); border-left:2px solid var(--ink); border-bottom:2px solid var(--ink);
     transform:translateY(-50%) rotate(45deg); border-bottom-left-radius:3px;
   }
-  .gm-name{font-size:.72rem; font-weight:800; color:var(--accent); letter-spacing:.04em;}
+  .gm-name{font-size:.72rem; font-weight:800; color:var(--accent); letter-spacing:.04em; display:flex; align-items:center; gap:6px;}
+  .gm-voice-btn{
+    margin-left:auto; flex:none; font-size:.68rem; font-weight:800; line-height:1;
+    padding:5px 9px; border-radius:999px; border:2px solid var(--ink);
+    background:var(--surface); color:var(--ink); cursor:pointer; min-height:0;
+  }
+  .gm-voice-btn.off{opacity:.45;}
+  .gm-voice-btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+  .gm-voice-status{font-size:.68rem; font-weight:700; color:var(--dim);}
   .gm-line{font-weight:700; font-size:.95rem; line-height:1.45; overflow-wrap:anywhere;}
   @keyframes gm-pop{0%{transform:scale(.96) translateY(3px)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
   .gm-pop{animation:gm-pop .28s ease;}
@@ -336,7 +429,9 @@ const NAME_POOLS = [
   ["ときのそら","ロボ子さん","さくらみこ","星街すいせい","AZKi"],
   ["COMME des GARÇONS","sacai","AURALEE","WTAPS","NEIGHBORHOOD","Stüssy","Carhartt WIP","Barbour","Patagonia","South2 West8","7x7","C.P. Company","Yohji Yamamoto","ISSEY MIYAKE","UNDERCOVER","visvim","KAPITAL","Maison Margiela","Acne Studios","Stone Island","Engineered Garments","nanamica","Graphpaper","COMOLI"],
   ["フリーレン","フェルン","シュタルク","ヒンメル","ハイター","アイゼン","フランメ","ザイン","ユーベル","ラント","ヴィアベル","デンケン","リヒター","ラヴィーネ","カンネ","ゲナウ","メトーデ","ゼーリエ","アウラ","マハト","ゾルトラーク","ミミック"],
-  ["タコス","ブリトー","ケサディーヤ","ナチョス","エンチラーダ","チラキレス","ポソレ","メヌード","トスターダ","エローテ","チュロス","グアカモレ","モレ・ポブラーノ","タマレス","ソペス","ゴルディータ","エンパナーダ","セビーチェ","ファヒータ","チミチャンガ","オルチャータ","ピコ・デ・ガヨ","サルサ・ヴェルデ","カルニータス"],
+  ["ケソフンディート","ワカモレ","ギョズレメ"],
+  ["グラディウス","エデレ","グノスター","マリス","リブラ","フルゴール","カリゴ","ナメレス","鈴玉狩り","忌み鬼","無名の王"],
+  ["ネルギガンテ","イヴェルカーナ","ミラボレアス","アルバトリオン","ムフェト・ジーヴァ","ジンオウガ","ティガレックス","ナルガクルガ","リオレウス","リオレイア","イビルジョー","バゼルギウス","ラージャン","ブラキディオス","ディノバルド","ベリオロス","オドガロン","プケプケ","トビカガチ","アンジャナフ","アンジャナフ亜種","ディアブロス","クシャルダオラ","テオ・テスカトル","キリン","ゾラ・マグダラオス","ヴァルハザク","レイギエナ","パオウルムー","ボルボロス"],
   ["追跡者","守護者","鉄の目","レディ","無頼漢","復讐者","隠者","執行者","学者","葬儀屋"],
 ];
 const ALL_NAMES = NAME_POOLS.flat();
@@ -344,9 +439,10 @@ const randomName = () => ALL_NAMES[Math.floor(Math.random()*ALL_NAMES.length)];
 
 /* ---------- 共通 ---------- */
 const GAME_META = {
-  yacht:  { label:"ヨット",     icon:"🎲", maxSeats:4, minPlayers:1, quickCpuTotal:3, desc:"ダイス5個で役を作る定番。12ラウンドの合計点を競うよ。" },
-  blokus: { label:"ブロックス", icon:"🧩", maxSeats:4, minPlayers:4, quickCpuTotal:4, desc:"角でつなげてピースを置く陣取り。4人対戦（空きはCPU）。" },
+  yacht:  { label:"ヨット",     icon:"🎲", maxSeats:4, minPlayers:1, quickCpuTotal:3, desc:"ダイス5個で役を作る定番。13ラウンドの合計点を競うよ。スリーカード／フォーカード入り！" },
+  blokus: { label:"ブロックス", icon:"🧩", maxSeats:4, minPlayers:4, quickCpuTotal:4, desc:"角でつなげてピースを置く陣取り。4人対戦（空きはCPU）。ピースセットは通常／ランダムから選べるよ。" },
   nimmt:  { label:"ニムト",     icon:"🐂", maxSeats:6, minPlayers:2, quickCpuTotal:4, desc:"全員同時に出して列に並べる。牛頭を集めると負け！" },
+  nana:   { label:"ナナ",       icon:"⑦", maxSeats:5, minPlayers:2, quickCpuTotal:4, desc:"2〜5人。誰かの最小・最大か場札をめくって、同じ数字3枚を当てる記憶＋推理ゲーム。7のセットは即勝利、足し引き7になる2セットでも勝ち！ セットを当てたら連続ターン（設定で切替可）。" },
 };
 const SEAT_COLORS = [
   { name:"あか",     main:"#e23b3b" },
@@ -357,6 +453,8 @@ const SEAT_COLORS = [
   { name:"ピンク",   main:"#ec4899" },
 ];
 const DEFAULT_YACHT_OPTIONS = { fullHouse:"sum", yahtzeeBonus:0, rollCarryover:false };
+const DEFAULT_BLOKUS_OPTIONS = { randomPieces:false };
+const DEFAULT_NANA_OPTIONS = { repeatOnSet:true };
 class GameError extends Error {}
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
 const rollDie = () => 1 + Math.floor(Math.random()*6);
@@ -372,7 +470,8 @@ const YACHT_CATEGORIES = [
   {id:"ones",label:"1の目",hint:"1の合計"},{id:"twos",label:"2の目",hint:"2の合計"},
   {id:"threes",label:"3の目",hint:"3の合計"},{id:"fours",label:"4の目",hint:"4の合計"},
   {id:"fives",label:"5の目",hint:"5の合計"},{id:"sixes",label:"6の目",hint:"6の合計"},
-  {id:"choice",label:"チョイス",hint:"全部の合計"},{id:"fourKind",label:"4ダイス",hint:"同じ目4つで合計"},
+  {id:"choice",label:"チョイス",hint:"全部の合計"},{id:"threeKind",label:"スリーカード",hint:"同じ目3つで合計"},
+  {id:"fourKind",label:"フォーカード",hint:"同じ目4つで合計"},
   {id:"fullHouse",label:"フルハウス",hint:"3つ+2つ"},{id:"smallStraight",label:"Sストレート",hint:"4つ並んで15点"},
   {id:"largeStraight",label:"Lストレート",hint:"5つ並んで30点"},{id:"yacht",label:"ヨット",hint:"全部同じで50点"},
 ];
@@ -386,6 +485,7 @@ function scoreCategory(cat, dice, options, joker){
   if(ui>=0) return (ui+1) * counts[ui+1];
   switch(cat){
     case "choice": return sum;
+    case "threeKind": return maxCount>=3 ? sum : 0;
     case "fourKind": return maxCount>=4 ? sum : 0;
     case "fullHouse": {
       const s = counts.slice(1).sort((a,b)=>b-a);
@@ -409,9 +509,9 @@ function handLabel(dice){
   if(maxCount===5) return "ヨット！";
   if(scoreCategory("largeStraight",dice)>0) return "Lストレート";
   if(scoreCategory("fullHouse",dice)>0) return "フルハウス";
-  if(maxCount===4) return "4ダイス";
+  if(maxCount===4) return "フォーカード";
   if(scoreCategory("smallStraight",dice)>0) return "Sストレート";
-  if(maxCount===3) return "3ダイス";
+  if(maxCount===3) return "スリーカード";
   const pairs = counts.slice(1).filter(c=>c===2).length;
   if(pairs===2) return "2ペア";
   if(pairs===1) return "1ペア";
@@ -485,7 +585,7 @@ function applyYachtMove(room, seat, move){
       + (bonus>0 ? "（ヨットボーナス+"+bonus+"込み）" : "")
       + (options.rollCarryover && g.bankedRolls[seat]>0 ? " ・ ロール"+g.bankedRolls[seat]+"回持ち越し" : ""));
     if(g.turnPos+1 < g.order.length) g.turnPos += 1;
-    else if(g.round < 12){ g.round += 1; g.turnPos = 0; }
+    else if(g.round < YACHT_CATEGORIES.length){ g.round += 1; g.turnPos = 0; }
     else {
       room.status = "finished";
       const ranked = [...g.order].sort((a,b)=>yachtTotals(g.scores[b]).total - yachtTotals(g.scores[a]).total);
@@ -523,11 +623,13 @@ function cpuCategoryValue(cat, points, scores, round){
     const {upper} = yachtTotals(scores);
     if(upper<63 && upper+points>=63) v += 35;
   }
-  if(cat==="yacht" && points===0) v -= round>=11 ? 0 : 14;
-  if(cat==="largeStraight" && points===0) v -= round>=11 ? 0 : 8;
+  const late = round >= YACHT_CATEGORIES.length-1;
+  if(cat==="yacht" && points===0) v -= late ? 0 : 14;
+  if(cat==="largeStraight" && points===0) v -= late ? 0 : 8;
   if(cat==="choice" && points<16) v -= 5;
   if(cat==="fullHouse" && points===0) v -= 4;
   if(cat==="fourKind" && points===0) v -= 4;
+  if(cat==="threeKind" && points===0) v -= 3;
   return v + Math.random()*0.5;
 }
 /* CPUヨットを1ステップ（1ロール or 役確定）だけ進める */
@@ -713,6 +815,314 @@ function cpuChooseCard(hand, rows){
   return bestCard;
 }
 
+/* ---------- ナナ ----------
+   1〜12が3枚ずつ（人数で使う数字と配り方が変わる正式仕様）。
+   手札は昇順に並び、めくれるのは誰かの手札の最小/最大か場札だけ。
+   同じ数字を3枚連続で当てたら1セット、違う数字が出たら失敗して
+   カードは元の場所に戻る。勝利は 3セット / 7のセット /
+   足し引きして7になる2セット。
+   失敗したカードの数字はログに残さない（記憶ゲームのため）。
+   CPUは「見たカードを確率で覚える」記憶モデルで判断し、
+   他人の手札や場札の中身を直接は見ない。 */
+const NANA_SETUP = {
+  2:{ maxValue:10, hand:10 },  // 11・12を使わない（30枚）手札10・場札10
+  3:{ maxValue:11, hand:8 },   // 12を使わない（33枚）手札8・場札9
+  4:{ maxValue:12, hand:7 },   // 36枚 手札7・場札8
+  5:{ maxValue:12, hand:6 },   // 36枚 手札6・場札6
+};
+function initNana(order, maxSeats, options){
+  const setup = NANA_SETUP[order.length] || NANA_SETUP[4];
+  const deck = [];
+  for(let v=1; v<=setup.maxValue; v++) for(let k=0;k<3;k++) deck.push(v);
+  const shuffled = shuffle(deck);
+  const hands = Array.from({length:maxSeats},()=>[]);
+  let idx = 0;
+  for(const seat of order){
+    hands[seat] = shuffled.slice(idx, idx+setup.hand).sort((a,b)=>a-b);
+    idx += setup.hand;
+  }
+  const table = shuffled.slice(idx); // 残りが場札（裏向き・位置固定）
+  const cpuMem = {};
+  for(const seat of order) cpuMem[seat] = { table:{}, ends:{} };
+  return { kind:"nana", order, turnPos:0, turnCount:1,
+    options:{...DEFAULT_NANA_OPTIONS, ...(options||{})}, repeatTurn:false,
+    hands, table, sets:Array.from({length:maxSeats},()=>[]),
+    challenge:[], phase:"pick", outcome:null, sinceSet:0,
+    winner:null, winReason:null, lastSet:null, cpuMem };
+}
+const nanaCurrentSeat = g => g.order[g.turnPos];
+function nanaPairWin(sets){
+  for(let i=0;i<sets.length;i++) for(let j=i+1;j<sets.length;j++)
+    if(sets[i]+sets[j]===7 || Math.abs(sets[i]-sets[j])===7) return [sets[i],sets[j]];
+  return null;
+}
+function nanaSourceDesc(room, actor, entry){
+  if(entry.source==="table") return "場札";
+  const side = entry.side==="min" ? "最小" : "最大";
+  return entry.seat===actor ? "自分の"+side : seatName(room,entry.seat)+"の"+side;
+}
+/* 公開されたカードをCPUが覚える（確率で忘れる）。
+   手札の端は「外側から何枚目か」の列として覚えるので、
+   失敗して戻れば外側が再び端になり、成功して消えれば列がずれる。 */
+function nanaRemember(room, entry, posInSide){
+  const g = room.g;
+  for(const seat of g.order){
+    if(!room.seats[seat] || room.seats[seat].kind!=="cpu") continue;
+    const mem = g.cpuMem[seat];
+    if(!mem) continue;
+    if(entry.source==="table"){
+      if(Math.random()<0.85) mem.table[entry.index] = entry.value;
+    } else {
+      if(!mem.ends[entry.seat]) mem.ends[entry.seat] = {min:[],max:[]};
+      const queue = mem.ends[entry.seat][entry.side];
+      while(queue.length<=posInSide) queue.push(null);
+      if(Math.random()<0.87) queue[posInSide] = entry.value;
+    }
+  }
+}
+function applyNanaMove(room, seat, move){
+  const g = room.g;
+  if(!g || room.status!=="playing") throw new GameError("ゲーム中ではありません");
+  if(nanaCurrentSeat(g)!==seat) throw new GameError("あなたの番ではありません");
+  if(g.phase!=="pick") throw new GameError("今はめくれません");
+  let entry, posInSide = 0;
+  if(move.type==="na-hand"){
+    const target = move.seat, side = move.side;
+    if(!g.order.includes(target)) throw new GameError("対象の指定が不正です");
+    if(side!=="min" && side!=="max") throw new GameError("最小/最大の指定が不正です");
+    const hand = g.hands[target];
+    if(hand.length===0) throw new GameError(seatName(room,target)+"の手札はもうありません");
+    posInSide = g.challenge.filter(e=>e.source==="hand" && e.seat===target && e.side===side).length;
+    const value = side==="min" ? hand.shift() : hand.pop();
+    entry = { source:"hand", seat:target, side, value };
+  } else if(move.type==="na-table"){
+    const index = move.index;
+    if(index<0 || index>=g.table.length || g.table[index]===null)
+      throw new GameError("その場札はもうありません");
+    entry = { source:"table", index, value:g.table[index] };
+    g.table[index] = null;
+  } else throw new GameError("不明な手です");
+  g.challenge.push(entry);
+  nanaRemember(room, entry, posInSide);
+  pushLog(room, seat, seatName(room,seat)+": "+nanaSourceDesc(room,seat,entry)+"を公開（"+g.challenge.length+"枚目）");
+  if(g.challenge.length>=2 && entry.value!==g.challenge[0].value){
+    g.phase = "pause"; g.outcome = "fail";
+    pushLog(room, seat, "違う数字！ チャレンジ失敗、カードは元に戻ります");
+  } else if(g.challenge.length===3){
+    g.phase = "pause"; g.outcome = "set";
+    pushLog(room, seat, seatName(room,seat)+": "+entry.value+"が3枚そろった！");
+  }
+}
+/* 一時停止（全員がカードを見る時間）のあとに片付ける。ホストのタイマーが呼ぶ */
+function nanaResolvePause(room){
+  const g = room.g;
+  if(!g || g.phase!=="pause" || room.status!=="playing") return;
+  const seat = nanaCurrentSeat(g);
+  if(g.outcome==="fail"){
+    for(const e of g.challenge){
+      if(e.source==="table") g.table[e.index] = e.value;
+      else { g.hands[e.seat].push(e.value); g.hands[e.seat].sort((a,b)=>a-b); }
+    }
+    g.challenge = []; g.outcome = null; g.phase = "pick";
+    g.sinceSet = (g.sinceSet||0) + 1;
+  } else {
+    const v = g.challenge[0].value;
+    g.sinceSet = 0;
+    g.sets[seat].push(v);
+    g.lastSet = { seat, value:v };
+    // 覚えていた「消えたカード」の記憶を掃除する
+    for(const memSeat of g.order){
+      const mem = g.cpuMem[memSeat];
+      if(!mem) continue;
+      for(const e of g.challenge){
+        if(e.source==="table") delete mem.table[e.index];
+      }
+      const takenBySide = {};
+      for(const e of g.challenge){
+        if(e.source!=="hand") continue;
+        const k = e.seat+":"+e.side;
+        takenBySide[k] = (takenBySide[k]||0) + 1;
+      }
+      for(const k of Object.keys(takenBySide)){
+        const [t,side] = k.split(":");
+        const ends = mem.ends[Number(t)];
+        if(ends) ends[side].splice(0, takenBySide[k]);
+      }
+      for(const k of Object.keys(mem.table)) if(mem.table[k]===v) delete mem.table[k];
+      for(const t of Object.keys(mem.ends))
+        for(const side of ["min","max"])
+          mem.ends[t][side] = mem.ends[t][side].map(x=>x===v?null:x);
+    }
+    const pair = nanaPairWin(g.sets[seat]);
+    let reason = null;
+    if(v===7) reason = "seven";
+    else if(pair) reason = "pair";
+    else if(g.sets[seat].length>=3) reason = "three";
+    if(reason){
+      g.winner = seat; g.winReason = reason; g.phase = "done"; g.outcome = null;
+      room.status = "finished";
+      const detail = reason==="seven" ? "7のセットで即勝利！"
+        : reason==="pair" ? pair[0]+"と"+pair[1]+"で足し引き7！"
+        : "3セット獲得！";
+      pushLog(room, seat, "🏆 "+seatName(room,seat)+" の勝ち！（"+detail+"）");
+      return;
+    }
+    pushLog(room, seat, seatName(room,seat)+" は "+v+" のセットを獲得（"+g.sets[seat].length+"セット）");
+    g.challenge = []; g.outcome = null; g.phase = "pick";
+    if(g.options && g.options.repeatOnSet){
+      // セットを当てた人は連続して自分のターンをプレイできる
+      g.repeatTurn = true;
+      g.turnCount += 1;
+      pushLog(room, seat, seatName(room,seat)+" はセット成功で連続ターン！ もう一度めくれるよ");
+      return;
+    }
+  }
+  g.repeatTurn = false;
+  g.turnPos = (g.turnPos+1) % g.order.length;
+  g.turnCount += 1;
+}
+/* CPUの判断: 自分の手札・獲得済みセット・覚えているカードだけを使う */
+function cpuNanaChoose(room, seat){
+  const g = room.g;
+  const mem = g.cpuMem[seat] || {table:{},ends:{}};
+  const myHand = g.hands[seat];
+  const target = g.challenge.length ? g.challenge[0].value : null;
+  const takenValues = new Set(g.order.flatMap(s=>g.sets[s]));
+  // チャレンジ中にその端から何枚めくれたか（記憶の列の読み位置がずれる）
+  const revealedFrom = (t,side)=>
+    g.challenge.filter(e=>e.source==="hand" && e.seat===t && e.side===side).length;
+  const knownEnd = (t,side)=>{
+    const ends = mem.ends[t];
+    if(!ends) return null;
+    const queue = ends[side] || [];
+    let v = revealedFrom(t,side) < queue.length ? queue[revealedFrom(t,side)] : null;
+    if(v===null && g.hands[t].length===1){
+      const other = side==="min" ? "max" : "min";
+      const oq = ends[other] || [];
+      v = revealedFrom(t,other) < oq.length ? oq[revealedFrom(t,other)] : null;
+    }
+    return (v!==null && v!==undefined && !takenValues.has(v)) ? v : null;
+  };
+  const knownElsewhere = v=>{
+    let n = 0;
+    const challengeTable = new Set(g.challenge.filter(e=>e.source==="table").map(e=>e.index));
+    for(const k of Object.keys(mem.table))
+      if(mem.table[k]===v && !challengeTable.has(Number(k))) n++;
+    for(const t of g.order){
+      if(t===seat) continue;
+      const ends = mem.ends[t];
+      if(!ends) continue;
+      for(const side of ["min","max"])
+        ends[side].forEach((x,pos)=>{ if(x===v && pos>=revealedFrom(t,side)) n++; });
+    }
+    return Math.min(n,3);
+  };
+  const unknownCopies = v=>{
+    if(takenValues.has(v)) return 0;
+    const inChallenge = g.challenge.filter(e=>e.value===v).length;
+    const inMyHand = myHand.filter(x=>x===v).length;
+    return Math.max(0, 3 - inChallenge - inMyHand - knownElsewhere(v));
+  };
+  let unknownPool = 0;
+  g.table.forEach((v,i)=>{ if(v!==null && mem.table[i]===undefined) unknownPool++; });
+  for(const t of g.order) if(t!==seat) unknownPool += Math.max(0, g.hands[t].length-1);
+  unknownPool = Math.max(unknownPool, 1);
+
+  const options = [];
+  for(const t of g.order){
+    const hand = g.hands[t];
+    if(hand.length===0) continue;
+    const sides = hand.length===1 ? ["min"] : ["min","max"];
+    for(const side of sides){
+      const known = t===seat
+        ? (side==="min" ? hand[0] : hand[hand.length-1])
+        : knownEnd(t,side);
+      options.push({ move:{type:"na-hand", seat:t, side}, known, kind:"hand", target:t, side });
+    }
+  }
+  g.table.forEach((v,i)=>{
+    if(v===null) return;
+    const known = mem.table[i]!==undefined && !takenValues.has(mem.table[i]) ? mem.table[i] : null;
+    options.push({ move:{type:"na-table", index:i}, known, kind:"table" });
+  });
+
+  const mySets = g.sets[seat];
+  const desirability = v=>{
+    if(v===7) return 34;
+    if(mySets.some(s=>s+v===7 || Math.abs(s-v)===7)) return 30;
+    return 12;
+  };
+  let best = null, bestScore = -Infinity;
+  for(const opt of options){
+    let score;
+    if(target!==null){
+      if(opt.known!==null) score = opt.known===target ? 100 : -60;
+      else {
+        const copies = unknownCopies(target);
+        if(copies===0) score = -40;
+        else {
+          let p = copies / unknownPool;
+          if(opt.kind==="hand" && opt.target!==seat){
+            // 最小は小さい数字、最大は大きい数字が出やすい
+            const v = target;
+            if(opt.side==="min") p *= v<=2?2.0 : v<=4?1.5 : v>=10?0.3 : v>=8?0.6 : 1;
+            else p *= v>=11?2.0 : v>=9?1.5 : v<=3?0.3 : v<=5?0.6 : 1;
+            // 反対側の端を覚えていれば範囲で絞れる
+            const opp = knownEnd(opt.target, opt.side==="min"?"max":"min");
+            if(opp!==null && ((opt.side==="min" && opp<v) || (opt.side==="max" && opp>v))) p = 0.01;
+          }
+          score = Math.min(p,0.85)*100 + (opt.kind==="table" ? 2 : 0);
+        }
+      }
+      score += Math.random()*5;
+    } else {
+      if(opt.known!==null){
+        const v = opt.known;
+        // 自分が今めくる1枚を除いて、他に何枚の在りかを知っているか
+        let knownOthers = knownElsewhere(v);
+        if(opt.kind==="table" && mem.table[opt.move.index]===v) knownOthers -= 1;
+        if(opt.kind==="hand" && opt.target!==seat && knownEnd(opt.target,opt.side)===v) knownOthers -= 1;
+        knownOthers = Math.max(0, knownOthers);
+        // 自分の手札の端から出せる同じ数字
+        let ownReachable = 0;
+        if(myHand.length){
+          if(opt.kind==="hand" && opt.target===seat)
+            ownReachable = Math.min(myHand.filter(x=>x===v).length-1, 2);
+          else {
+            if(myHand[0]===v) ownReachable++;
+            if(myHand.length>1 && myHand[myHand.length-1]===v) ownReachable++;
+          }
+        }
+        // めくれる場所（場札・他人の端）が全部既知なら、未知の残りは
+        // 誰かの手札の真ん中に埋まっていて今は届かない
+        let unknownAccessible = 0;
+        g.table.forEach((tv,i)=>{ if(tv!==null && mem.table[i]===undefined) unknownAccessible++; });
+        for(const t of g.order){
+          if(t===seat || g.hands[t].length===0) continue;
+          if(knownEnd(t,"min")===null) unknownAccessible++;
+          if(g.hands[t].length>1 && knownEnd(t,"max")===null) unknownAccessible++;
+        }
+        const reachableUnknown = unknownAccessible>0 ? unknownCopies(v) : 0;
+        score = desirability(v) + knownOthers*16 + ownReachable*14 + reachableUnknown*1.5;
+        // 今は絶対にそろわない数字は避ける
+        if(knownOthers + ownReachable + reachableUnknown < 2) score -= 70;
+      } else {
+        score = (opt.kind==="table" ? 14 : 10) + (mySets.length ? 3 : 0);
+      }
+      // 長くセットが出ていないときは探索を増やして膠着を破る
+      const explore = Math.min(28, Math.max(0, (g.sinceSet||0)-18));
+      if(opt.known===null) score += explore*0.7;
+      score += Math.random()*(10+explore);
+    }
+    if(score>bestScore){ bestScore = score; best = opt; }
+  }
+  return best ? best.move : null;
+}
+function cpuNanaTurn(room, seat){
+  const move = cpuNanaChoose(room, seat);
+  if(move) applyNanaMove(room, seat, move);
+}
+
 /* ---------- ブロックス ---------- */
 const PIECES = [
   [[0,0]],
@@ -756,7 +1166,69 @@ function orientations(shape){
   return [...seen.values()];
 }
 const ORIENTATIONS = PIECES.map(orientations);
-const matchesPiece = (piece, cells) => ORIENTATIONS[piece].some(o=>cellsKey(o)===cellsKey(cells));
+const matchesPiece = (piece, cells, orients) => (orients||ORIENTATIONS)[piece].some(o=>cellsKey(o)===cellsKey(cells));
+/* 現在のゲームのピースセット（通常／ランダム共通）。ホストが生成した
+   セットが g.pieces に入って全員へ配られるので、全員同じセットで対戦する */
+const blokusPieces = g => (g && Array.isArray(g.pieces) && g.pieces.length) ? g.pieces : PIECES;
+const _orientCache = new Map();
+function orientationsFor(pieces){
+  const key = pieces.map(cellsKey).join("|");
+  let orients = _orientCache.get(key);
+  if(!orients){
+    orients = pieces.map(orientations);
+    if(_orientCache.size>8) _orientCache.clear();
+    _orientCache.set(key, orients);
+  }
+  return orients;
+}
+const blokusOrientations = g => orientationsFor(blokusPieces(g));
+/* ランダムピース生成: 21種類・合計89マス（通常セットと同じ総マス数）。
+   1マス・2マスを1つずつ含み、3〜6マスの内訳を毎回変えるので、
+   通常にない6マスの形など新しいセットになる。形の重複はできるだけ避ける */
+function randomPolyomino(size){
+  const cells = [[0,0]], set = new Set(["0,0"]);
+  while(cells.length<size){
+    const frontier = [];
+    for(const [x,y] of cells) for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(!set.has(nx+","+ny)) frontier.push([nx,ny]);
+    }
+    const next = frontier[Math.floor(Math.random()*frontier.length)];
+    cells.push(next); set.add(next[0]+","+next[1]);
+  }
+  return normalizeCells(cells);
+}
+const shapeKey = cells => orientations(cells).map(cellsKey).sort()[0];
+const canCoverCorner = cells => orientations(cells).some(o=>o.some(([x,y])=>x===0&&y===0));
+function generateRandomPieces(){
+  // [6マスの数, 3マスの数] の候補。残りは4・5マスで、合計は常に89マスになる
+  const combos = [[2,3],[3,3],[2,2],[4,3],[3,4],[4,4]];
+  const standardKey = PIECES.map(shapeKey).sort().join("|");
+  for(let attempt=0; attempt<60; attempt++){
+    const [hex,tri] = combos[Math.floor(Math.random()*combos.length)];
+    const penta = 10+tri-2*hex, tetra = 9+hex-2*tri;
+    const sizes = [1,2]
+      .concat(Array(tri).fill(3), Array(tetra).fill(4), Array(penta).fill(5), Array(hex).fill(6));
+    const pieces = [], used = new Set();
+    for(const size of sizes){
+      let best = null;
+      for(let t=0;t<40;t++){
+        const cand = randomPolyomino(size);
+        const w = Math.max(...cand.map(c=>c[0]))+1, h = Math.max(...cand.map(c=>c[1]))+1;
+        if(Math.max(w,h)>5) continue; // 細長すぎる形は避ける
+        best = cand;
+        if(!used.has(shapeKey(cand))) break;
+      }
+      if(!best) best = randomPolyomino(size);
+      pieces.push(best); used.add(shapeKey(best));
+    }
+    // 角を覆えるピースが少なすぎるセットは作り直す（初手の選択肢を確保）
+    if(pieces.filter(canCoverCorner).length<10) continue;
+    if(pieces.map(shapeKey).sort().join("|")===standardKey) continue;
+    return pieces;
+  }
+  return PIECES.map(cells=>normalizeCells(cells));
+}
 function cornerFor(seat, size){
   return [[0,0],[size-1,0],[size-1,size-1],[0,size-1]][seat%4];
 }
@@ -805,13 +1277,14 @@ function anchorCells(board, size, color){
   }
   return [...anchors.values()];
 }
-function legalPlacements(board, size, color, pieces, firstMove, corner, limit){
+function legalPlacements(board, size, color, pieceIdx, firstMove, corner, limit, orients){
   limit = limit || Infinity;
+  orients = orients || ORIENTATIONS;
   const out=[], seen=new Set();
   const anchors = firstMove ? [corner] : anchorCells(board,size,color);
   if(anchors.length===0) return out;
-  for(const piece of pieces){
-    for(const orient of ORIENTATIONS[piece]){
+  for(const piece of pieceIdx){
+    for(const orient of orients[piece]){
       for(const [ax,ay] of anchors){
         for(const [ox,oy] of orient){
           const cells = orient.map(([x,y])=>[x+ax-ox, y+ay-oy]);
@@ -857,19 +1330,23 @@ function placementScore(board, size, color, cells){
   }
   return score + newAnchors.size*3 + Math.random()*4;
 }
-function initBlokus(){
-  return { kind:"blokus", size:20, board:Array(400).fill(-1),
-    remaining:[0,1,2,3].map(()=>Array(21).fill(true)), lastPiece:[null,null,null,null],
+function initBlokus(options){
+  const randomPieces = !!(options && options.randomPieces);
+  const pieces = randomPieces ? generateRandomPieces() : PIECES.map(cells=>normalizeCells(cells));
+  return { kind:"blokus", size:20, board:Array(400).fill(-1), pieces, randomPieces,
+    remaining:[0,1,2,3].map(()=>Array(pieces.length).fill(true)), lastPiece:[null,null,null,null],
     turn:0, passed:[false,false,false,false], lastCells:[], lastSeat:null, moveCount:0 };
 }
 const blokusRemaining = (g,seat) => g.remaining[seat].map((l,i)=>l?i:-1).filter(i=>i>=0);
-const blokusFirstMove = (g,seat) => blokusRemaining(g,seat).length===21;
-const blokusLegal = (g,seat,limit) => legalPlacements(g.board,g.size,seat,blokusRemaining(g,seat),blokusFirstMove(g,seat),cornerFor(seat,g.size),limit);
+const blokusFirstMove = (g,seat) => blokusRemaining(g,seat).length===g.remaining[seat].length;
+const blokusLegal = (g,seat,limit) => legalPlacements(g.board,g.size,seat,blokusRemaining(g,seat),blokusFirstMove(g,seat),cornerFor(seat,g.size),limit,blokusOrientations(g));
 function blokusScores(g){
+  const pieces = blokusPieces(g);
   return [0,1,2,3].map(seat=>{
     const left = blokusRemaining(g,seat);
-    if(left.length===0) return 15 + (g.lastPiece[seat]===0 ? 5 : 0);
-    return -left.reduce((s,p)=>s+PIECES[p].length,0);
+    if(left.length===0)
+      return 15 + (g.lastPiece[seat]!==null && pieces[g.lastPiece[seat]].length===1 ? 5 : 0);
+    return -left.reduce((s,p)=>s+pieces[p].length,0);
   });
 }
 function blokusAdvance(room){
@@ -898,10 +1375,10 @@ function applyBlokusMove(room, seat, move){
   const g = room.g;
   if(!g || room.status!=="playing") throw new GameError("ゲーム中ではありません");
   if(g.turn!==seat) throw new GameError("あなたの番ではありません");
-  const piece = move.piece, cells = move.cells;
-  if(piece<0||piece>20) throw new GameError("ピースの指定が不正です");
+  const piece = move.piece, cells = move.cells, pieces = blokusPieces(g);
+  if(piece<0||piece>=pieces.length) throw new GameError("ピースの指定が不正です");
   if(!g.remaining[seat][piece]) throw new GameError("そのピースはもう使っています");
-  if(!Array.isArray(cells) || cells.length!==PIECES[piece].length || !matchesPiece(piece,cells))
+  if(!Array.isArray(cells) || cells.length!==pieces[piece].length || !matchesPiece(piece,cells,blokusOrientations(g)))
     throw new GameError("ピースの形が合いません");
   const check = checkPlacement(g.board,g.size,seat,cells,blokusFirstMove(g,seat),cornerFor(seat,g.size));
   if(!check.ok) throw new GameError(check.reason||"そこには置けません");
@@ -925,12 +1402,14 @@ function cpuBlokusTurn(room, seat){
 }
 
 /* ---------- 部屋（ホスト側の状態管理） ---------- */
-function newRoom(game, hostName, yachtOptions){
+function newRoom(game, hostName, yachtOptions, blokusOptions, nanaOptions){
   const meta = GAME_META[game];
   const seats = Array(meta.maxSeats).fill(null);
   seats[0] = { name:hostName, kind:"human", connected:true };
   return { game, status:"lobby", host:0, seats, log:[], g:null,
-    yachtOptions:{...DEFAULT_YACHT_OPTIONS, ...(yachtOptions||{})}, gameCount:0 };
+    yachtOptions:{...DEFAULT_YACHT_OPTIONS, ...(yachtOptions||{})},
+    blokusOptions:{...DEFAULT_BLOKUS_OPTIONS, ...(blokusOptions||{})},
+    nanaOptions:{...DEFAULT_NANA_OPTIONS, ...(nanaOptions||{})}, gameCount:0 };
 }
 function addCpuSeat(room){
   const idx = room.seats.findIndex(s=>!s);
@@ -951,9 +1430,10 @@ function startGame(room){
   const order = act.slice(rot).concat(act.slice(0,rot));
   if(room.game==="yacht") room.g = initYacht(order, meta.maxSeats, room.yachtOptions);
   else if(room.game==="nimmt") room.g = initNimmt(order, meta.maxSeats);
-  else room.g = initBlokus();
+  else if(room.game==="nana") room.g = initNana(order, meta.maxSeats, room.nanaOptions);
+  else room.g = initBlokus(room.blokusOptions);
   room.status = "playing";
-  pushLog(room, null, meta.label+"開始！ "+act.map(s=>seatName(room,s)).join(" / "));
+  pushLog(room, null, meta.label+"開始！"+(room.game==="blokus" && room.g.randomPieces ? "（🎲 ランダムピース・全員同じセット）" : "")+" "+act.map(s=>seatName(room,s)).join(" / "));
   if(room.game==="blokus") blokusAdvance(room);
 }
 /* 席ごとにマスクした表示用状態（手札は本人分だけ） */
@@ -966,11 +1446,19 @@ function maskView(room, yourSeat){
     view.g.hands = view.g.hands.map((h,i)=> i===yourSeat ? h : []);
     view.g.chosen = view.g.chosen.map((c,i)=> i===yourSeat ? c : null);
   }
+  if(view.g && view.g.kind==="nana"){
+    view.g.handCounts = view.g.hands.map(h=>h.length);
+    view.g.hands = view.g.hands.map((h,i)=> i===yourSeat ? h : []);
+    // 場札は「ある(0)/ない(null)」だけ送り、中身は送らない
+    view.g.table = view.g.table.map(v=> v===null ? null : 0);
+    delete view.g.cpuMem; // CPUの記憶はホストだけが持つ
+  }
   return view;
 }
 function applyMove(room, seat, move){
   if(!move || typeof move.type!=="string") throw new GameError("不明な手です");
   if(move.type.startsWith("y-")){ if(room.game!=="yacht") throw new GameError("ヨットの手ではありません"); applyYachtMove(room,seat,move); }
+  else if(move.type.startsWith("na-")){ if(room.game!=="nana") throw new GameError("ナナの手ではありません"); applyNanaMove(room,seat,move); }
   else if(move.type.startsWith("n-")){ if(room.game!=="nimmt") throw new GameError("ニムトの手ではありません"); applyNimmtMove(room,seat,move); }
   else if(move.type.startsWith("b-")){ if(room.game!=="blokus") throw new GameError("ブロックスの手ではありません"); applyBlokusMove(room,seat,move); }
   else throw new GameError("不明な手です");
@@ -981,6 +1469,10 @@ function cpuActor(room){
   let seat = null;
   if(room.game==="yacht") seat = yachtCurrentSeat(room.g);
   else if(room.game==="blokus") seat = room.g.turn;
+  else if(room.game==="nana"){
+    if(room.g.phase!=="pick") return null; // 一時停止中はタイマーが片付ける
+    seat = nanaCurrentSeat(room.g);
+  }
   else return null; // ニムトのCPUは解決時にまとめて動く
   return (room.seats[seat] && room.seats[seat].kind==="cpu") ? seat : null;
 }
@@ -1002,9 +1494,9 @@ const app = {
   statusMsg:"", errorMsg:"",
   cpuTimer:null,
   // ローカルUI状態
-  ui:{ nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:false, gmOn:true },
+  ui:{ nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:false, gmOn:false, gmVoiceOn:true },
   gm:{ line:"", mood:"normal", lineKey:"", renderedKey:"", prev:null },
-  nimmtTimer:null,
+  nimmtTimer:null, nanaTimer:null,
   lastDiceKey:"", lastResolveKey:"",
 };
 const $app = document.getElementById("app");
@@ -1027,6 +1519,20 @@ function afterChange(){
   render();
   scheduleCpu();
   scheduleNimmt();
+  scheduleNana();
+}
+/* ナナの一時停止（成功/失敗のカードを全員が見る時間）を片付けるタイマー。
+   ホスト/ソロだけが進め、結果は全員へ配信される */
+function scheduleNana(){
+  clearTimeout(app.nanaTimer);
+  if(!app.room || (app.mode!=="host" && app.mode!=="solo")) return;
+  const room = app.room, g = room.g;
+  if(room.game!=="nana" || room.status!=="playing" || !g || g.phase!=="pause") return;
+  app.nanaTimer = setTimeout(()=>{
+    if(app.room!==room) return;
+    nanaResolvePause(room);
+    afterChange();
+  }, g.outcome==="set" ? 2100 : 2000);
 }
 /* ニムトのオープン演出を進めるタイマー（ホスト/ソロのみ。
    1ステップごとに全員へ配信されるので、ゲストも同じペースで見られる） */
@@ -1073,9 +1579,10 @@ function scheduleCpu(){
     try{
       if(app.room.game==="yacht") cpuYachtStep(app.room, a);
       else if(app.room.game==="blokus") cpuBlokusTurn(app.room, a);
+      else if(app.room.game==="nana") cpuNanaTurn(app.room, a);
     }catch(e){ /* CPUの手が弾かれたら止める */ return; }
     afterChange();
-  }, app.room.game==="yacht" ? 750 : 650);
+  }, app.room.game==="yacht" ? 750 : app.room.game==="nana" ? 1000 : 650);
 }
 function hostApplyMove(seat, move){
   try{ applyMove(app.room, seat, move); }
@@ -1100,6 +1607,8 @@ function hostLobbyOp(op, arg){
     else if(op==="start" || op==="rematch"){ startGame(room); resetUi(); }
     else if(op==="toLobby"){ room.status="lobby"; room.g=null; pushLog(room,null,"ロビーに戻りました"); resetUi(); }
     else if(op==="yachtOptions"){ room.yachtOptions = {...room.yachtOptions, ...arg}; }
+    else if(op==="blokusOptions"){ room.blokusOptions = {...room.blokusOptions, ...arg}; }
+    else if(op==="nanaOptions"){ room.nanaOptions = {...room.nanaOptions, ...arg}; }
     else if(op==="cpuTakeover"){
       const s = room.seats[arg];
       if(s && s.kind==="human" && arg!==0){
@@ -1120,15 +1629,15 @@ function hostLobbyOp(op, arg){
   afterChange();
 }
 function resetUi(){
-  app.ui = { nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:app.ui.showLog, gmOn:app.ui.gmOn };
+  app.ui = { nimmtSel:null, blokusPiece:null, blokusOrient:0, blokusGhost:null, showLog:app.ui.showLog, gmOn:app.ui.gmOn, gmVoiceOn:app.ui.gmVoiceOn };
   app.lastDiceKey=""; app.lastResolveKey="";
 }
 
 /* ---------- ソロ開始 ---------- */
-function startSolo(game, yachtOptions){
+function startSolo(game, yachtOptions, blokusOptions, nanaOptions){
   leaveRoom(true);
   app.mode="solo"; app.code=null;
-  app.room = newRoom(game, app.myName, yachtOptions);
+  app.room = newRoom(game, app.myName, yachtOptions, blokusOptions, nanaOptions);
   const target = GAME_META[game].quickCpuTotal;
   while(activeSeats(app.room.seats).length < target) addCpuSeat(app.room);
   startGame(app.room);
@@ -1137,11 +1646,11 @@ function startSolo(game, yachtOptions){
 }
 
 /* ---------- ホスト開始（部屋を作る） ---------- */
-function createRoom(game, yachtOptions){
+function createRoom(game, yachtOptions, blokusOptions, nanaOptions){
   if(!peerAvailable()){ toast("接続ライブラリを読み込めませんでした。通信環境を確認して再読み込みしてね"); return; }
   leaveRoom(true);
   app.mode="host"; app.screen="room";
-  app.room = newRoom(game, app.myName, yachtOptions);
+  app.room = newRoom(game, app.myName, yachtOptions, blokusOptions, nanaOptions);
   app.code = makeCode();
   app.statusMsg = "部屋を作成中…";
   app.view = maskView(app.room, 0);
@@ -1265,7 +1774,9 @@ function joinRoom(code){
 function leaveRoom(silent){
   clearTimeout(app.cpuTimer);
   clearTimeout(app.nimmtTimer);
+  clearTimeout(app.nanaTimer);
   app.gm = { line:"", mood:"normal", lineKey:"", renderedKey:"", prev:null };
+  if(typeof gmVoiceStopAll==="function") gmVoiceStopAll();
   if(app.hostConn){ try{ app.hostConn.close(); }catch(e){} app.hostConn=null; }
   for(const k of Object.keys(app.conns)){ try{ app.conns[k].close(); }catch(e){} }
   app.conns = {};
@@ -1324,6 +1835,146 @@ function gmSay(key, mood, lines){
   app.gm.lineKey = key;
   app.gm.mood = mood;
   app.gm.line = gmPick(key, lines);
+  gmVoiceEnqueue(app.gm.line, key, false);
+}
+
+/* ---------- すいGMの声（chibi-tts / ブラウザ内音声合成） ----------
+   GMをONにしたタイミングで初めて chibi-runtime とモデル（約10MB）を
+   遅延読み込みする。GMがOFFの間は何も読み込まず、音も鳴らない。
+   声は女性声「mio」。セリフが立て続けに来たら、再生中の1本の次に
+   最新の1本だけを残して古い実況は捨てる（実況が遅れないように）。 */
+const GM_VOICE_CDN = "https://cdn.jsdelivr.net/npm/chibi-runtime@0.1.0/js/tts.mjs";
+const gmVoice = {
+  status:"idle",        // idle | loading | ready | error
+  progress:0,
+  speaker:null,
+  loadPromise:null,
+  ctx:null,
+  source:null,
+  speaking:false,
+  pending:null,         // {text, key} 次に読む1本だけ
+  lastKey:"",
+  gen:0,                // 停止時に古い合成・再生を無効化する世代
+};
+function gmVoiceClean(text){
+  return String(text)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/[☄✨♡♥★☆♪🎲🏆⏳]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function gmVoiceEnsureCtx(){
+  if(!gmVoice.ctx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) gmVoice.ctx = new AC();
+  }
+  if(gmVoice.ctx && gmVoice.ctx.state==="suspended") gmVoice.ctx.resume().catch(()=>{});
+  return gmVoice.ctx;
+}
+function gmVoiceRenderStatus(){
+  // 吹き出しが見えている部屋画面だけ、進捗・状態の変化で描き直す
+  if(app.screen==="room" && app.ui.gmOn) render();
+}
+function gmVoiceLoad(){
+  if(gmVoice.status==="ready" || gmVoice.loadPromise) return gmVoice.loadPromise;
+  gmVoice.status = "loading";
+  gmVoice.progress = 0;
+  gmVoice.loadPromise = import(GM_VOICE_CDN)
+    .then(mod => mod.load("chibi-tts", {
+      progress: f => {
+        const pct = Math.min(100, Math.round((f||0) * 100));
+        if(pct >= gmVoice.progress + 5 || pct===100){
+          gmVoice.progress = Math.max(gmVoice.progress, pct);
+          gmVoiceRenderStatus();
+        }
+      },
+    }))
+    .then(speaker => {
+      gmVoice.speaker = speaker;
+      gmVoice.status = "ready";
+      gmVoice.progress = 100;
+      gmVoiceRenderStatus();
+      gmVoicePlayNext();
+    })
+    .catch(err => {
+      console.warn("chibi-tts の読み込みに失敗:", err);
+      gmVoice.status = "error";
+      gmVoice.loadPromise = null;   // 音声の再ONでリトライできるように
+      gmVoice.pending = null;
+      gmVoiceRenderStatus();
+    });
+  return gmVoice.loadPromise;
+}
+function gmVoiceEnqueue(text, key, force){
+  if(!app.ui.gmOn || !app.ui.gmVoiceOn) return;
+  const clean = gmVoiceClean(text);
+  if(!clean) return;
+  if(!force && key && key===gmVoice.lastKey) return;
+  gmVoice.lastKey = key || "";
+  gmVoice.pending = { text:clean, key:key||"" };
+  if(gmVoice.status==="idle" || (gmVoice.status==="error" && force)) gmVoiceLoad();
+  if(force) gmVoiceStopCurrent();
+  gmVoicePlayNext();
+}
+function gmVoiceStopCurrent(){
+  gmVoice.gen++;
+  if(gmVoice.source){
+    try{ gmVoice.source.onended = null; gmVoice.source.stop(); }catch(e){}
+    gmVoice.source = null;
+  }
+  gmVoice.speaking = false;
+}
+function gmVoiceStopAll(){
+  gmVoice.pending = null;
+  gmVoice.lastKey = "";
+  gmVoiceStopCurrent();
+}
+function gmVoicePlayNext(){
+  if(gmVoice.speaking || !gmVoice.pending) return;
+  if(!app.ui.gmOn || !app.ui.gmVoiceOn){ gmVoice.pending = null; return; }
+  if(gmVoice.status!=="ready" || !gmVoice.speaker) return; // 準備できたら呼ばれる
+  const ctx = gmVoiceEnsureCtx();
+  if(!ctx){ gmVoice.pending = null; return; }
+  const item = gmVoice.pending;
+  gmVoice.pending = null;
+  gmVoice.speaking = true;
+  const gen = gmVoice.gen;
+  // 描画を先に済ませてから合成する（合成は一瞬メインスレッドを使う）
+  setTimeout(()=>{
+    if(gen!==gmVoice.gen) return;
+    let result;
+    try{
+      result = gmVoice.speaker.speak(item.text, { voice:"mio", speed:1.05 });
+    }catch(err){
+      console.warn("chibi-tts の合成に失敗:", err);
+      gmVoice.speaking = false;
+      gmVoicePlayNext();
+      return;
+    }
+    if(gen!==gmVoice.gen || !result || !result.audio || !result.audio.length){
+      gmVoice.speaking = false;
+      gmVoicePlayNext();
+      return;
+    }
+    const buffer = ctx.createBuffer(1, result.audio.length, result.sampleRate || 24000);
+    buffer.copyToChannel(result.audio, 0);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    gmVoice.source = src;
+    src.onended = ()=>{
+      if(gmVoice.source===src) gmVoice.source = null;
+      gmVoice.speaking = false;
+      gmVoicePlayNext();
+    };
+    if(ctx.state==="suspended") ctx.resume().catch(()=>{});
+    src.start();
+  }, 30);
+}
+/* GMをONにした直後・音声をONに戻した直後に、今のセリフ（なければ挨拶）を読む */
+function gmVoiceAnnounceCurrent(){
+  if(app.gm.line) gmVoiceEnqueue(app.gm.line, app.gm.lineKey, true);
+  else gmVoiceEnqueue("こんすい〜！ すいがGMをやるよ。よろしくね！", "gm-on", true);
 }
 function gmSnapshot(view){
   const g = view.g;
@@ -1334,6 +1985,7 @@ function gmSnapshot(view){
     diceKey:"", rollsLeft:null, lastScored:"",
     moveCount:null, lastSeat:null, passed:"",
     pending:"", lastResolveLen:0, chosenCount:0, chosenMe:null, bulls:"",
+    outcome:null, challengeLen:0, setsKey:"", winner:null,
   };
   if(g && g.kind==="yacht"){
     snap.turn = view.status==="playing" ? yachtCurrentSeat(g) : null;
@@ -1350,6 +2002,12 @@ function gmSnapshot(view){
     snap.chosenCount = (g.chosenFlags||[]).filter(Boolean).length;
     snap.chosenMe = g.chosen[view.yourSeat];
     snap.bulls = g.bulls.join(",");
+  } else if(g && g.kind==="nana"){
+    snap.turn = view.status==="playing" ? nanaCurrentSeat(g) : null;
+    snap.phase = g.phase; snap.outcome = g.outcome;
+    snap.challengeLen = g.challenge.length;
+    snap.setsKey = g.sets.map(s=>s.join(".")).join("/");
+    snap.winner = g.winner;
   }
   return snap;
 }
@@ -1366,6 +2024,12 @@ function gmResultLine(view){
   } else if(g.kind==="blokus"){
     const scores = blokusScores(g), best = Math.max(...scores);
     winners = [0,1,2,3].filter(s=>scores[s]===best); detail = best+"点";
+  } else if(g.kind==="nana"){
+    winners = g.winner!==null ? [g.winner] : [];
+    const pair = winners.length ? nanaPairWin(g.sets[g.winner]) : null;
+    detail = g.winReason==="seven" ? "7のセットで即勝利"
+      : g.winReason==="pair" && pair ? pair[0]+"と"+pair[1]+"で足し引き7"
+      : "3セット獲得";
   }
   const names = winners.map(s=>s===me?"あなた":seatName(view,s)).join("・");
   const key = "fin:"+view.game+":"+view.gameCount+":"+winners.join(",");
@@ -1397,9 +2061,21 @@ function gmStartLine(view){
       "ヨットはじまるよ〜！ 役をそろえて高得点、狙っていこ！",
     ]);
   } else if(view.game==="blokus"){
+    if(g.randomPieces)
+      gmSay(key, "excited", [
+        "ランダムピースでブロックス開始！ 見たことない形ばかりだよ、全員同じセットだから腕の見せどころだね☄️",
+        "はじまるよ〜！ 今回のピースセット、6マスの大物もあるよ。大きいピースから置くのがコツ！",
+      ]);
+    else
+      gmSay(key, "excited", [
+        "ブロックス開始！ 角から陣地を広げてね。遠慮はいらないよ？",
+        "はじまるよ〜！ 大きいピースから置くのがコツだよ、覚えててね☄️",
+      ]);
+  } else if(view.game==="nana"){
+    const first = nanaCurrentSeat(g);
     gmSay(key, "excited", [
-      "ブロックス開始！ 角から陣地を広げてね。遠慮はいらないよ？",
-      "はじまるよ〜！ 大きいピースから置くのがコツだよ、覚えててね☄️",
+      "ナナ開始！ "+(first===me?"あなたからだよ。誰かの最小・最大か場札をめくって、同じ数字3枚を狙ってね☄️":seatName(view,first)+"からだよ。めくれたカードの場所、覚えててね〜"),
+      "はじまるよ〜！ 7のセットは即勝利だよ。ラッキー、狙っていこ！",
     ]);
   } else {
     gmSay(key, "excited", [
@@ -1458,6 +2134,69 @@ function gmObserve(view){
     return;
   }
   if(view.status!=="playing" || !g) return;
+
+  /* ---- ナナ ---- */
+  if(g.kind==="nana"){
+    const turn = nanaCurrentSeat(g);
+    const keyBase = "na:"+view.gameCount+":"+g.turnCount+":";
+    if(prev.phase==="pick" && g.phase==="pause"){
+      if(g.outcome==="set"){
+        const v = g.challenge[0].value;
+        const count = g.sets[turn].length + 1;
+        const pairTargets = [];
+        const mySetsAfter = g.sets[turn].concat(v);
+        for(let x=1;x<=12;x++)
+          if(!mySetsAfter.includes(x)
+            && mySetsAfter.some(s=>x+s===7 || Math.abs(x-s)===7)
+            && !g.order.some(s=>g.sets[s].includes(x)))
+            pairTargets.push(x);
+        const willPair = !!nanaPairWin(mySetsAfter);
+        gmSay(keyBase+"set:"+v, v===7||willPair?"excited":"cheer", [
+          who(turn)+"、"+v+"のセット獲得！ "+(v===7?"ナナだー！！ 即勝利だよ☄️":
+            willPair?"足し引き7の2セット成立！ 勝利だよ〜☄️":
+            count>=3?"3セット目！ 決着だね〜":
+            "これで"+count+"セット。次は7か"+(pairTargets.length?pairTargets.join("か"):"")+"を当てれば勝ちだよ！"),
+          v+"が3枚そろった！ "+who(turn)+"、記憶力いいね〜✨",
+        ]);
+      } else {
+        // 失敗したカードの数字はセリフに残さない（記憶ゲームのため）
+        gmSay(keyBase+"fail:"+snap.challengeLen, turn===me?"worried":"tease", [
+          turn===me ? "あちゃー、違う数字！ カードは元に戻るよ…場所、覚えた？"
+                    : who(turn)+"、違う数字で失敗！ みんな、場所を覚えたかな〜？",
+          "おっと、ハズレ！ でも今見たカードは次のヒントだよ、忘れないでね？",
+        ]);
+      }
+      return;
+    }
+    if(prev.phase==="pause" && g.phase==="pick"){
+      const repeat = !!g.repeatTurn;
+      gmSay(keyBase+"turn:"+turn+(repeat?":repeat":""), repeat?"excited":turn===me?"cheer":"normal", [
+        repeat
+          ? (turn===me ? "セット成功で連続ターン！ 波に乗ってるね、このままもう1セット狙っちゃえ☄️"
+                       : who(turn)+"、セット成功で連続ターン！ 止まらないね〜、圧だよ圧！")
+          : turn===me ? "あなたの番！ 覚えてるカードから狙う？ それとも場札で探る？"
+                  : who(turn)+"の番だよ。どこをめくるのかな〜？",
+      ]);
+      return;
+    }
+    if(g.phase==="pick" && snap.challengeLen>prev.challengeLen && snap.challengeLen>0){
+      const e = g.challenge[g.challenge.length-1];
+      const src = e.source==="table" ? "場札" : who(e.seat)+"の"+(e.side==="min"?"最小":"最大");
+      const key = keyBase+"reveal:"+snap.challengeLen+":"+e.value+":"+src;
+      if(snap.challengeLen===1)
+        gmSay(key, e.value===7?"shock":"normal", [
+          src+"は"+e.value+"！ あと2枚、同じ"+e.value+"を探してね"+(e.value===7?"。ナナのチャンスだよ！！":""),
+          "1枚目は"+e.value+"（"+src+"）。残り2枚、どこにあるかな〜？",
+        ]);
+      else if(snap.challengeLen===2)
+        gmSay(key, "excited", [
+          "2枚目も"+e.value+"！ あと1枚でセットだよ、ドキドキするね〜☄️",
+          src+"も"+e.value+"！ リーチ！ 最後の1枚、決められるかな？",
+        ]);
+      return;
+    }
+    return;
+  }
 
   /* ---- ニムト ---- */
   if(g.kind==="nimmt"){
@@ -1599,7 +2338,7 @@ function gmObserve(view){
           who(turn)+"、"+label+"！！ これは決めるしかないね☄️",
           "出たー！ "+label+"！ "+who(turn)+"、持ってるね〜✨",
         ]);
-      else if(label==="フルハウス" || label==="4ダイス" || label==="Sストレート")
+      else if(label==="フルハウス" || label==="フォーカード" || label==="スリーカード" || label==="Sストレート")
         gmSay(key, "cheer", [
           who(turn)+"、"+label+"！ いい形だね〜。残りロール"+g.rollsLeft+"回、どうする？",
           label+"きた！ "+(turn===me?"このまま決める？ 欲張る？":"見守ろ〜"),
@@ -1670,15 +2409,28 @@ function gmObserve(view){
     return;
   }
 }
+/* 画面いちばん下の小さな印。押すと実況の表示が切り替わる（案内は出さない） */
+function footMarkHtml(){
+  return '<div class="foot-row"><button type="button" class="foot-mark'+(app.ui.gmOn?" on":"")
+    + '" data-action="gm-toggle" aria-label="✦">✦</button></div>';
+}
 function gmHtml(fallbackLine){
   if(!app.ui.gmOn) return "";
   const line = app.gm.line || fallbackLine || "こんすい〜☄️ すいがGMをやるよ！";
   const pop = app.gm.lineKey && app.gm.lineKey!==app.gm.renderedKey;
   app.gm.renderedKey = app.gm.lineKey;
+  let voiceStatus = "";
+  if(app.ui.gmVoiceOn && gmVoice.status==="loading")
+    voiceStatus = '<span class="gm-voice-status">声を準備中…'+(gmVoice.progress?gmVoice.progress+"%":"")+"</span>";
+  else if(app.ui.gmVoiceOn && gmVoice.status==="error")
+    voiceStatus = '<span class="gm-voice-status">声を読み込めなかったよ</span>';
+  const voiceBtn = '<button type="button" class="gm-voice-btn'+(app.ui.gmVoiceOn?"":" off")
+    + '" data-action="gm-voice-toggle" aria-pressed="'+(app.ui.gmVoiceOn?"true":"false")
+    + '" title="実況の音声を切り替える">'+(app.ui.gmVoiceOn?"🔊 音声ON":"🔇 音声OFF")+"</button>";
   return '<div class="gm-strip">'
     + gmAvatarHtml(app.gm.mood, pop)
     + '<div class="gm-bubble'+(pop?" gm-pop":"")+'" aria-live="polite">'
-    + '<div class="gm-name">☄️ すい <span class="dim">GM</span></div>'
+    + '<div class="gm-name">☄️ すい <span class="dim">GM</span>'+voiceStatus+voiceBtn+"</div>"
     + '<div class="gm-line">'+esc(line)+"</div>"
     + "</div></div>";
 }
@@ -1689,6 +2441,8 @@ function render(){
   else renderRoom();
 }
 let homeYachtOptions = {...DEFAULT_YACHT_OPTIONS};
+let homeBlokusOptions = {...DEFAULT_BLOKUS_OPTIONS};
+let homeNanaOptions = {...DEFAULT_NANA_OPTIONS};
 function yachtOptionsHtml(opts, prefix){
   const seg = (key, choices) =>
     '<span class="seg" role="group">' + choices.map(([val,label]) =>
@@ -1700,6 +2454,22 @@ function yachtOptionsHtml(opts, prefix){
     + '<div class="opt-row"><span>余ったロールの持ち越し</span>' + seg("rollCarryover",[[false,"なし"],[true,"あり（最大+3）"]]) + "</div>"
     + "</div>";
 }
+function blokusOptionsHtml(opts, prefix){
+  opts = {...DEFAULT_BLOKUS_OPTIONS, ...(opts||{})};
+  const seg = [["false","通常"],["true","🎲 ランダム"]].map(([val,label]) =>
+    '<button type="button" data-action="bopt" data-prefix="'+prefix+'" data-val="'+val+'" class="'+(String(!!opts.randomPieces)===val?"on":"")+'">'+label+"</button>"
+  ).join("");
+  return '<div class="opt-row"><span>ピースセット</span><span class="seg" role="group">'+seg+"</span></div>"
+    + '<p class="small dim" style="margin:2px 0 0">ランダムは毎ゲーム新しい21種類のピース（合計89マス・全員同じセット）で対戦するよ。</p>';
+}
+function nanaOptionsHtml(opts, prefix){
+  opts = {...DEFAULT_NANA_OPTIONS, ...(opts||{})};
+  const seg = [["true","あり（連続ターン）"],["false","なし"]].map(([val,label]) =>
+    '<button type="button" data-action="naopt" data-prefix="'+prefix+'" data-val="'+val+'" class="'+(String(!!opts.repeatOnSet)===val?"on":"")+'">'+label+"</button>"
+  ).join("");
+  return '<div class="opt-row"><span>セット成功時の連続ターン</span><span class="seg" role="group">'+seg+"</span></div>"
+    + '<p class="small dim" style="margin:2px 0 0">「あり」だと、同じ数字3枚のセットを当てた人が続けて自分のターンをプレイできるよ。失敗したら次の人へ。</p>';
+}
 function renderHome(){
   const cards = Object.keys(GAME_META).map(key=>{
     const m = GAME_META[key];
@@ -1708,6 +2478,8 @@ function renderHome(){
       + '<span class="dim small bold">最大'+m.maxSeats+'人</span></div>'
       + '<div class="dim small">'+m.desc+"</div>"
       + (key==="yacht" ? '<details class="howto"><summary>ヨットのハウスルール設定</summary>'+yachtOptionsHtml(homeYachtOptions,"home")+"</details>" : "")
+      + (key==="blokus" ? blokusOptionsHtml(homeBlokusOptions,"home") : "")
+      + (key==="nana" ? nanaOptionsHtml(homeNanaOptions,"home") : "")
       + '<div class="row">'
       + '<button class="btn-pop btn-primary grow" data-action="solo" data-game="'+key+'">CPUと対戦（ソロ）</button>'
       + '<button class="btn-pop grow" data-action="create" data-game="'+key+'">部屋を作る</button>'
@@ -1715,13 +2487,11 @@ function renderHome(){
   }).join("");
   $app.innerHTML =
     '<h1>対人ゲーム集 <span class="dim" style="font-size:.95rem">公開版プロトタイプ</span></h1>'
-    + '<p class="dim small" style="margin:.2rem 0 14px">ヨット・ブロックス・ニムト。部屋を作ってコードを友達に伝えると、ブラウザ同士が直接つながって対戦できるよ。</p>'
+    + '<p class="dim small" style="margin:.2rem 0 14px">ヨット・ブロックス・ニムト・ナナ。部屋を作ってコードを友達に伝えると、ブラウザ同士が直接つながって対戦できるよ。</p>'
     + '<div class="stack">'
     + '<section class="card-pop"><h2>あなたの名前</h2>'
     + '<div class="row"><input type="text" id="name-input" maxlength="20" placeholder="名前を入力" value="'+esc(app.myName)+'" style="flex:1;min-width:140px" />'
-    + '<button class="btn-pop" data-action="random-name">🎲 ランダム</button></div>'
-    + '<div class="opt-row" style="margin-top:8px"><span>☄️ すいGMモード<span class="dim small" style="display:block">黒猫耳メイドのすいが、表情豊かに実況・案内するよ（タップでも反応するよ）</span></span>'
-    + '<button class="btn-pop btn-sm'+(app.ui.gmOn?" btn-primary":"")+'" data-action="gm-toggle" aria-pressed="'+app.ui.gmOn+'">'+(app.ui.gmOn?"ON":"OFF")+"</button></div></section>"
+    + '<button class="btn-pop" data-action="random-name">🎲 ランダム</button></div></section>'
     + cards
     + '<section class="card-pop"><h2>部屋コードで参加</h2>'
     + '<div class="row"><input type="text" id="code-input" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:140px" />'
@@ -1730,14 +2500,16 @@ function renderHome(){
     + '<section class="card-pop"><details class="howto"><summary>遊び方とプロトタイプの制限</summary><ul class="small" style="margin:.4rem 0;padding-left:1.2em">'
     + "<li>「部屋を作る」と6文字のコードが出るよ。このページのリンクとコードを友達に伝えて、友達は「部屋コードで参加」から入ってね。</li>"
     + "<li>部屋の状態は<b>ホスト（部屋を作った人）のブラウザ</b>が管理します。ホストがタブを閉じると部屋は終わります。</li>"
-    + "<li>手札（ニムト）は本人にだけ送られるので、相手には見えません。</li>"
+    + "<li>手札（ニムト・ナナ）は本人にだけ送られるので、相手には見えません。ナナの場札の中身も、めくれるまで誰にも送られません。</li>"
+    + "<li>ナナは2〜5人（人数で使う数字と手札・場札の枚数が変わります）。手番では誰かの手札の最小・最大か場札をめくり、同じ数字3枚で1セット、違う数字が出たらカードは元に戻ります。3セット／7のセット／足し引き7になる2セットで勝利です。セットを当てた人が連続してターンをプレイできる設定（初期ON）があり、ホームとロビーで切り替えられます。失敗したカードはログに残らないので、場所を覚えてね。</li>"
     + "<li>空き席はCPUで埋められます。ブロックスは開始時に自動で4人そろいます。</li>"
+    + "<li>ブロックスはピースセットを「通常／ランダム」から選べます。ランダムは毎ゲーム新しい21種類（合計89マス・全員同じセット）で、6マスの大きなピースなど通常にない形も出ます。部屋を作る人がロビーで切り替えられます。</li>"
     + "<li>接続はブラウザ同士の直接通信（WebRTC）です。回線やネットワーク環境によってはつながらない場合があります。その場合はソロ対戦で試してね。</li>"
     + "<li>ニムトは全員が出したあと、カードをオープンして小さい順に1枚ずつ列へ並べていくよ。</li>"
-    + "<li>すいGMモードは、黒猫耳メイドのすいが表情と動き付きで進行を実況・案内します。すいをタップすると反応するよ。ホームや対戦画面のボタンでON/OFFできるよ。</li>"
     + "<li>途中で切断した人の席は、ホストがCPUに引き継げます。再参加（同じ席に戻る）は未対応です。</li>"
     + "</ul></details></section>"
-    + "</div>";
+    + "</div>"
+    + footMarkHtml();
   const ni = document.getElementById("name-input");
   ni.addEventListener("input", ()=>{ app.myName = ni.value; });
 }
@@ -1759,6 +2531,7 @@ function playerChips(view, turnSeat){
     let extra = "";
     if(view.g && view.g.kind==="nimmt") extra = ' <span class="tag">牛頭'+view.g.bulls[i]+"</span>";
     if(view.g && view.g.kind==="blokus") extra = ' <span class="tag">残り'+blokusRemaining(view.g,i).length+"個</span>";
+    if(view.g && view.g.kind==="nana") extra = ' <span class="tag">'+(view.g.sets[i].length ? "セット "+view.g.sets[i].join("・") : "0セット")+"</span>";
     let takeover = "";
     if(app.mode==="host" && s.kind==="human" && s.connected===false && i!==0)
       takeover = ' <button class="btn-pop btn-sm" data-action="takeover" data-seat="'+i+'">CPUに交代</button>';
@@ -1798,7 +2571,6 @@ function renderRoom(){
   if(app.mode==="guest" && app.code) html += '<span class="chip">コード: '+app.code+"</span>";
   if(app.mode==="solo") html += '<span class="chip">ソロ対戦</span>';
   html += '<span class="grow"></span>'
-    + '<button class="btn-pop btn-sm'+(app.ui.gmOn?" btn-primary":" btn-ghost")+'" data-action="gm-toggle" aria-pressed="'+app.ui.gmOn+'">☄️ すいGM '+(app.ui.gmOn?"ON":"OFF")+"</button>"
     + '<button class="btn-pop btn-sm btn-ghost" data-action="leave">退出</button></div>';
   if(app.errorMsg) html += '<div class="banner err">'+esc(app.errorMsg)+'</div>';
   if(app.statusMsg) html += '<div class="banner">'+esc(app.statusMsg)+"</div>";
@@ -1815,9 +2587,11 @@ function renderRoom(){
     html += resultHtml(view);
     if(view.game==="yacht") html += yachtHtml(view);
     else if(view.game==="nimmt") html += nimmtHtml(view);
+    else if(view.game==="nana") html += nanaHtml(view);
     else if(view.game==="blokus") html += blokusHtml(view);
   }
   html += logHtml(view);
+  html += footMarkHtml();
   $app.innerHTML = html;
   const det = $app.querySelector("details.howto");
   if(det) det.addEventListener("toggle", ()=>{ app.ui.showLog = det.open; });
@@ -1832,6 +2606,8 @@ function lobbyHtml(view){
       + '<div class="row"><button class="btn-pop" data-action="add-cpu" '+(act.length>=meta.maxSeats?"disabled":"")+'>CPUを追加</button>'
       + '<button class="btn-pop" data-action="remove-cpu" '+(view.seats.some(s=>s&&s.kind==="cpu")?"":"disabled")+'>CPUを減らす</button></div>';
     if(view.game==="yacht") html += yachtOptionsHtml(view.yachtOptions, "lobby");
+    if(view.game==="blokus") html += blokusOptionsHtml(view.blokusOptions, "lobby");
+    if(view.game==="nana") html += nanaOptionsHtml(view.nanaOptions, "lobby");
     const canStart = view.game==="blokus" ? act.length>=1 : act.length>=meta.minPlayers;
     html += '<button class="btn-pop btn-primary" data-action="start" '+(canStart?"":"disabled")+' style="font-size:1.05rem;padding:.7rem 1rem">ゲーム開始'
       + (view.game==="blokus" && act.length<4 ? "（空きはCPU）" : "") + "</button>";
@@ -1843,6 +2619,14 @@ function lobbyHtml(view){
       html += '<p class="small" style="margin:0">ハウスルール: フルハウス='+(o.fullHouse==="fixed25"?"固定25点":"出目の合計")
         + " / ヨットボーナス="+(o.yahtzeeBonus?("+"+o.yahtzeeBonus):"なし")
         + " / ロール持ち越し="+(o.rollCarryover?"あり":"なし")+"</p>";
+    }
+    if(view.game==="blokus"){
+      const o = view.blokusOptions || {};
+      html += '<p class="small" style="margin:0">ピースセット: '+(o.randomPieces?"🎲 ランダム（毎ゲーム新しい21種類・全員同じセット）":"通常（21種類）")+"</p>";
+    }
+    if(view.game==="nana"){
+      const o = view.nanaOptions || {};
+      html += '<p class="small" style="margin:0">セット成功時の連続ターン: '+(o.repeatOnSet?"あり（当てた人が続けてプレイ）":"なし（次の人へ）")+"</p>";
     }
   }
   html += "</section>";
@@ -1866,7 +2650,7 @@ function yachtHtml(view){
   const diceKey = g.dice.join(",")+":"+g.turnPos+":"+g.round;
   const rolling = g.hasRolled && diceKey!==app.lastDiceKey;
   app.lastDiceKey = diceKey;
-  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">ラウンド '+g.round+" / 12</span>"
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">ラウンド '+g.round+" / "+YACHT_CATEGORIES.length+"</span>"
     + '<span class="dim small">'+(view.status==="finished" ? "終了" :
         myTurn ? (g.hasRolled ? "キープするダイスを選ぶか、役を選んでね" : "ダイスを振ってね！") :
         esc(seatName(view,turnSeat))+" の番…")+"</span></div>"
@@ -2046,6 +2830,154 @@ function nimmtHtml(view){
   return html;
 }
 
+/* ---------- ナナ画面 ---------- */
+const NANA_ANIMALS = {1:"🐭",2:"🐰",3:"🐱",4:"🐶",5:"🐷",6:"🐸",7:"⭐",8:"🐵",9:"🦊",10:"🐼",11:"🦁",12:"🐘"};
+const nanaHue = v => (v*47) % 360;
+function nanaFaceHtml(v, cls){
+  return '<div class="nana-card face'+(v===7?" seven":"")+(cls?" "+cls:"")+'" style="--hue:'+nanaHue(v)+'">'
+    + '<span class="num">'+v+'</span><span class="animal">'+(NANA_ANIMALS[v]||"")+"</span></div>";
+}
+function nanaSetsHtml(sets){
+  if(!sets.length) return '<span class="dim small bold">セットなし</span>';
+  return sets.map(v=>'<span class="set-chip'+(v===7?" seven":"")+'" style="--hue:'+nanaHue(v)+'">'+v+" ×3</span>").join(" ");
+}
+function nanaHtml(view){
+  const g = view.g, me = view.yourSeat;
+  const turnSeat = view.status==="playing" ? nanaCurrentSeat(g) : null;
+  const myTurn = view.status==="playing" && turnSeat===me && g.phase==="pick";
+  const target = g.challenge.length ? g.challenge[0].value : null;
+
+  let status;
+  if(view.status==="finished") status = "終了！";
+  else if(g.phase==="pause" && g.outcome==="fail")
+    status = "違う数字！ カードは元の場所に戻るよ…場所を覚えてね";
+  else if(g.phase==="pause" && g.outcome==="set")
+    status = target+"が3枚そろった！ "+esc(seatName(view,turnSeat))+"のセット獲得！";
+  else if(myTurn)
+    status = (g.repeatTurn && target===null ? "セット成功で連続ターン！ " : "")
+      + (target===null
+        ? "あなたの番！ 誰かの最小・最大か、場札をタップしてめくってね"
+        : "あと"+(3-g.challenge.length)+"枚、同じ「"+target+"」を探して！");
+  else
+    status = esc(seatName(view,turnSeat))+" の番…"
+      + (g.repeatTurn && target===null ? "（セット成功で連続ターン中）" : "")
+      + (target!==null ? "「"+target+"」をあと"+(3-g.challenge.length)+"枚探し中" : "");
+
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">'+status+"</span></div>"
+    + playerChips(view, turnSeat);
+
+  // チャレンジ枠（めくれたカード3枚まで）
+  html += '<section class="nana-tray"><div class="row"><span class="bold">'
+    + (view.status==="finished" ? "🏆 勝利のセット" : "🎴 チャレンジ")
+    + '</span><span class="dim small bold">'
+    + (target!==null ? "「"+target+"」を3枚そろえよう（"+g.challenge.length+" / 3）" : "同じ数字を3枚連続で当てよう")
+    + '</span></div><div class="nana-slots">'
+    + [0,1,2].map(i=>{
+        const e = g.challenge[i];
+        if(!e) return '<div class="nana-card big slot-empty">?</div>';
+        const src = e.source==="table" ? "場札・"+(e.index+1)+"番"
+          : esc(seatName(view,e.seat))+"の"+(e.side==="min"?"最小":"最大");
+        return '<div style="text-align:center">'+nanaFaceHtml(e.value,"big nana-flip")
+          + '<div class="dim small bold" style="margin-top:3px">'+src+"</div></div>";
+      }).join("")
+    + "</div></section>";
+
+  // 場札（めくれたカードは元の位置に表向きで残し、番号と何枚目かを表示する）
+  const revealedTable = {};
+  g.challenge.forEach((e,i)=>{ if(e.source==="table") revealedTable[e.index] = { value:e.value, order:i+1 }; });
+  const tableCount = g.table.length;
+  const cols = tableCount<=6 ? 3 : tableCount<=8 ? 4 : 5;
+  html += '<section class="card-pop" style="padding:12px;margin-bottom:10px">'
+    + '<div class="row" style="margin-bottom:9px"><span class="bold">場札</span>'
+    + '<span class="dim small">番号つき・位置は固定。めくれたカードは元の場所に残るよ</span></div>'
+    + '<div class="nana-table" style="grid-template-columns:repeat('+cols+',minmax(0,76px))">'
+    + g.table.map((v,i)=>{
+        const pos = '<span class="nana-pos">'+(i+1)+"</span>";
+        if(v===null){
+          const r = revealedTable[i];
+          if(r) return '<div class="nana-card face revealed'+(r.value===7?" seven":"")+'" style="--hue:'+nanaHue(r.value)
+            + '" aria-label="場札'+(i+1)+'番は'+r.value+'（'+r.order+'枚目に公開）">'
+            + pos + '<span class="nana-order">'+r.order+"</span>"
+            + '<span class="num">'+r.value+'</span><span class="animal">'+(NANA_ANIMALS[r.value]||"")+"</span></div>";
+          return '<div class="nana-card taken">'+pos+"獲得済み</div>";
+        }
+        return '<button class="nana-card back'+(myTurn?" pickable":"")+'" data-action="nana-table" data-index="'+i+'" '
+          + (myTurn?"":"disabled") + ' aria-label="場札'+(i+1)+'番をめくる">'+pos+"⑦<small>ナナ</small></button>";
+      }).join("")
+    + "</div></section>";
+
+  // 他のプレイヤー
+  for(const s of g.order){
+    if(s===me) continue;
+    const count = g.handCounts ? g.handCounts[s] : 0;
+    const isTurn = turnSeat===s && view.status==="playing";
+    html += '<section class="nana-panel'+(isTurn?" turn":"")+'">'
+      + '<div class="nana-panel-head"><span class="dot" style="background:'+SEAT_COLORS[s].main+'"></span>'
+      + '<span class="bold">'+esc(seatName(view,s))+"</span>"
+      + (view.seats[s] && view.seats[s].kind==="cpu" ? '<span class="dim small bold">CPU</span>' : "")
+      + (isTurn ? '<span class="dim small bold">考え中…</span>' : "")
+      + '<span class="grow"></span>' + nanaSetsHtml(g.sets[s]) + "</div>"
+      + '<div class="nana-ends">';
+    if(count===0){
+      html += '<span class="dim small bold" style="flex:1;text-align:center">手札なし</span>';
+    } else if(count===1){
+      html += '<span class="grow"></span><span class="nana-backs" style="flex:none"><span class="nana-mini-back">⑦</span></span>'
+        + '<button class="btn-pop btn-sm nana-end-btn" data-action="nana-hand" data-seat="'+s+'" data-side="min" '
+        + (myTurn?"":"disabled")+">最小＝最大</button><span class=\"grow\"></span>";
+    } else {
+      html += '<button class="btn-pop btn-sm nana-end-btn" data-action="nana-hand" data-seat="'+s+'" data-side="min" '
+        + (myTurn?"":"disabled")+">◀ 最小</button>"
+        + '<span class="nana-backs" aria-label="手札'+count+'枚">'
+        + Array.from({length:count},()=>'<span class="nana-mini-back">⑦</span>').join("")
+        + "</span>"
+        + '<button class="btn-pop btn-sm nana-end-btn" data-action="nana-hand" data-seat="'+s+'" data-side="max" '
+        + (myTurn?"":"disabled")+">最大 ▶</button>";
+    }
+    html += "</div></section>";
+  }
+
+  // 自分の手札
+  const myHand = g.hands[me] || [];
+  const mySets = g.sets[me];
+  let hint = "3セット／7のセット／足し引き7になる2セットで勝利";
+  if(view.status==="playing" && mySets.length===1){
+    const partners = [];
+    for(let x=1;x<=12;x++)
+      if(x!==mySets[0] && (x+mySets[0]===7 || Math.abs(x-mySets[0])===7)
+        && !g.order.some(s=>g.sets[s].includes(x))) partners.push(x);
+    hint = "あなたのセットは "+mySets[0]+"。次に 7"+(partners.length?" か "+partners.join(" か "):"")+" のセットで勝利！";
+  } else if(view.status==="playing" && mySets.length>=2){
+    hint = "あと1セットで勝利！";
+  }
+  html += '<section class="card-pop" style="padding:12px">'
+    + '<div class="row"><span class="bold">あなたの手札</span>'
+    + '<span class="dim small">小さい順。めくれるのは両端だけ</span>'
+    + '<span class="grow"></span>' + nanaSetsHtml(mySets) + "</div>"
+    + '<p class="small dim" style="margin:6px 0 0">'+hint+"</p>";
+  if(myHand.length===0){
+    html += '<p class="small bold" style="text-align:center;margin:12px 0 4px">手札なし（相手の手札や場札から狙えるよ）</p>';
+  } else {
+    html += '<div class="nana-hand">'
+      + myHand.map((v,i)=>{
+          const isMin = i===0, isMax = i===myHand.length-1;
+          if(isMin || isMax){
+            const side = isMin ? "min" : "max";
+            const label = myHand.length===1 ? "最小＝最大" : isMin ? "最小" : "最大";
+            return '<span class="nana-end-wrap">'
+              + '<button class="nana-card face'+(v===7?" seven":"")+(myTurn?" pickable":"")+'" style="--hue:'+nanaHue(v)+'" '
+              + 'data-action="nana-hand" data-seat="'+me+'" data-side="'+side+'" '+(myTurn?"":"disabled")
+              + ' aria-label="自分の'+label+" "+v+'をめくる"><span class="num">'+v+'</span><span class="animal">'+(NANA_ANIMALS[v]||"")+"</span></button>"
+              + '<span class="nana-end-label'+(myTurn?" hot":"")+'">'+label+"</span></span>";
+          }
+          return '<span class="nana-end-wrap">'+nanaFaceHtml(v,"mid")
+            + '<span class="nana-end-label">&nbsp;</span></span>';
+        }).join("")
+      + "</div>";
+  }
+  html += "</section>";
+  return html;
+}
+
 /* ---------- ブロックス画面 ---------- */
 function pieceGridHtml(cells, color, big){
   const w = Math.max(...cells.map(c=>c[0]))+1, h = Math.max(...cells.map(c=>c[1]))+1;
@@ -2059,11 +2991,12 @@ function blokusHtml(view){
   const g = view.g, me = view.yourSeat;
   const myTurn = view.status==="playing" && g.turn===me;
   const myColor = SEAT_COLORS[me].main;
+  const pieces = blokusPieces(g), orients = blokusOrientations(g);
   // ゴースト計算
   let ghostCells = null, ghostOk = false, ghostReason = "";
   const selPiece = app.ui.blokusPiece;
   if(myTurn && selPiece!==null && g.remaining[me][selPiece] && app.ui.blokusGhost){
-    const orient = ORIENTATIONS[selPiece][app.ui.blokusOrient % ORIENTATIONS[selPiece].length];
+    const orient = orients[selPiece][app.ui.blokusOrient % orients[selPiece].length];
     const [gx,gy] = app.ui.blokusGhost;
     ghostCells = orient.map(([x,y])=>[x+gx,y+gy]);
     const check = checkPlacement(g.board,g.size,me,ghostCells,blokusFirstMove(g,me),cornerFor(me,g.size));
@@ -2078,7 +3011,8 @@ function blokusHtml(view){
   else if(myTurn) status = blokusFirstMove(g,me) ? "あなたの番！ 最初のピースは自分の角（★）を覆ってね" : "あなたの番！ ピースを選んで盤をタップしてね";
   else status = esc(seatName(view,g.turn))+" の番…";
 
-  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">'+status+"</span></div>"
+  let html = '<div class="row" style="margin-bottom:6px"><span class="bold">'+status+"</span>"
+    + (g.randomPieces ? '<span class="chip">🎲 ランダムピース</span>' : "") + "</div>"
     + playerChips(view, view.status==="playing"?g.turn:null)
     + '<div class="board-wrap"><div class="board" role="grid" aria-label="ブロックス盤">';
   for(let y=0;y<20;y++) for(let x=0;x<20;x++){
@@ -2099,7 +3033,7 @@ function blokusHtml(view){
   if(view.status==="playing"){
     html += '<section class="card-pop" style="padding:12px;margin-top:12px">';
     if(myTurn && selPiece!==null && g.remaining[me][selPiece]){
-      const orient = ORIENTATIONS[selPiece][app.ui.blokusOrient % ORIENTATIONS[selPiece].length];
+      const orient = orients[selPiece][app.ui.blokusOrient % orients[selPiece].length];
       html += '<div class="row" style="justify-content:center;margin-bottom:8px">'
         + pieceGridHtml(orient, myColor, true)
         + '<button class="btn-pop" data-action="rotate">↻ 回転</button>'
@@ -2115,7 +3049,7 @@ function blokusHtml(view){
       html += '<p class="small dim" style="text-align:center;margin:0 0 8px">下のピースを選んでね（大きいピースから使うのがコツ）</p>';
     }
     html += '<div class="tray">'
-      + PIECES.map((cells,i)=>{
+      + pieces.map((cells,i)=>{
           const left = g.remaining[me][i];
           return '<button class="piece-btn'+(selPiece===i?" sel":"")+(left?"":" used")+'" data-action="piece" data-piece="'+i+'" '
             + (myTurn&&left?"":"disabled") + ' aria-label="ピース'+(i+1)+"（"+cells.length+'マス）">'
@@ -2148,8 +3082,8 @@ document.addEventListener("click", ev=>{
       if(ni) ni.value = app.myName;
       break;
     }
-    case "solo": ensureName(); startSolo(el.dataset.game, homeYachtOptions); break;
-    case "create": ensureName(); createRoom(el.dataset.game, homeYachtOptions); break;
+    case "solo": ensureName(); startSolo(el.dataset.game, homeYachtOptions, homeBlokusOptions, homeNanaOptions); break;
+    case "create": ensureName(); createRoom(el.dataset.game, homeYachtOptions, homeBlokusOptions, homeNanaOptions); break;
     case "join": {
       ensureName();
       const ci = document.getElementById("code-input");
@@ -2159,7 +3093,29 @@ document.addEventListener("click", ev=>{
       break;
     }
     case "leave": leaveRoom(false); break;
-    case "gm-toggle": app.ui.gmOn = !app.ui.gmOn; render(); break;
+    case "gm-toggle": {
+      app.ui.gmOn = !app.ui.gmOn;
+      if(app.ui.gmOn){
+        // このタップが音声再生の許可になる。モデルの遅延読み込みもここから
+        gmVoiceEnsureCtx();
+        if(app.ui.gmVoiceOn) gmVoiceAnnounceCurrent();
+      } else {
+        gmVoiceStopAll();
+      }
+      render();
+      break;
+    }
+    case "gm-voice-toggle": {
+      app.ui.gmVoiceOn = !app.ui.gmVoiceOn;
+      if(app.ui.gmVoiceOn){
+        gmVoiceEnsureCtx();
+        gmVoiceAnnounceCurrent();   // 読み込み失敗時はここでリトライ
+      } else {
+        gmVoiceStopAll();
+      }
+      render();
+      break;
+    }
     case "gm-tap": {
       // すいをタップすると表情とセリフで反応する（次の実況で通常に戻る）
       const reactions = [
@@ -2175,6 +3131,7 @@ document.addEventListener("click", ev=>{
       app.gm.mood = r[0];
       app.gm.line = r[1];
       app.gm.lineKey = "tap:"+app.gm.tapCount;
+      gmVoiceEnqueue(app.gm.line, app.gm.lineKey, true);
       render();
       break;
     }
@@ -2192,6 +3149,18 @@ document.addEventListener("click", ev=>{
       if(key==="rollCarryover") val = val==="true";
       if(el.dataset.prefix==="home"){ homeYachtOptions[key]=val; renderHome(); }
       else if(app.mode==="host") hostLobbyOp("yachtOptions", {[key]:val});
+      break;
+    }
+    case "bopt": {
+      const val = el.dataset.val==="true";
+      if(el.dataset.prefix==="home"){ homeBlokusOptions.randomPieces = val; renderHome(); }
+      else if(app.mode==="host") hostLobbyOp("blokusOptions", {randomPieces:val});
+      break;
+    }
+    case "naopt": {
+      const val = el.dataset.val==="true";
+      if(el.dataset.prefix==="home"){ homeNanaOptions.repeatOnSet = val; renderHome(); }
+      else if(app.mode==="host") hostLobbyOp("nanaOptions", {repeatOnSet:val});
       break;
     }
     case "add-cpu": hostLobbyOp("addCpu"); break;
@@ -2222,6 +3191,9 @@ document.addEventListener("click", ev=>{
       break;
     }
     case "pick-row": sendMove({type:"n-row", row:Number(el.dataset.row)}); break;
+    /* ナナ */
+    case "nana-hand": sendMove({type:"na-hand", seat:Number(el.dataset.seat), side:el.dataset.side}); break;
+    case "nana-table": sendMove({type:"na-table", index:Number(el.dataset.index)}); break;
     /* ブロックス */
     case "piece": {
       app.ui.blokusPiece = Number(el.dataset.piece);
@@ -2232,11 +3204,12 @@ document.addEventListener("click", ev=>{
     }
     case "rotate": {
       const p = app.ui.blokusPiece;
-      if(p!==null){
+      if(p!==null && view && view.game==="blokus"){
+        const orients = blokusOrientations(view.g);
         // 回転: 現在の向きを90度回した形に一致する向きを探す
-        const cur = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+        const cur = orients[p][app.ui.blokusOrient % orients[p].length];
         const rotated = normalizeCells(cur.map(([x,y])=>[-y,x]));
-        const idx = ORIENTATIONS[p].findIndex(o=>cellsKey(o)===cellsKey(rotated));
+        const idx = orients[p].findIndex(o=>cellsKey(o)===cellsKey(rotated));
         if(idx>=0) app.ui.blokusOrient = idx;
         render();
       }
@@ -2244,10 +3217,11 @@ document.addEventListener("click", ev=>{
     }
     case "flip": {
       const p = app.ui.blokusPiece;
-      if(p!==null){
-        const cur = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+      if(p!==null && view && view.game==="blokus"){
+        const orients = blokusOrientations(view.g);
+        const cur = orients[p][app.ui.blokusOrient % orients[p].length];
         const flipped = normalizeCells(cur.map(([x,y])=>[-x,y]));
-        const idx = ORIENTATIONS[p].findIndex(o=>cellsKey(o)===cellsKey(flipped));
+        const idx = orients[p].findIndex(o=>cellsKey(o)===cellsKey(flipped));
         if(idx>=0) app.ui.blokusOrient = idx;
         render();
       }
@@ -2258,7 +3232,8 @@ document.addEventListener("click", ev=>{
       const g = view.g, me = view.yourSeat;
       if(g.turn!==me || app.ui.blokusPiece===null) break;
       const x = Number(el.dataset.x), y = Number(el.dataset.y);
-      const orient = ORIENTATIONS[app.ui.blokusPiece][app.ui.blokusOrient % ORIENTATIONS[app.ui.blokusPiece].length];
+      const orients = blokusOrientations(g);
+      const orient = orients[app.ui.blokusPiece][app.ui.blokusOrient % orients[app.ui.blokusPiece].length];
       const w = Math.max(...orient.map(c=>c[0]))+1, h = Math.max(...orient.map(c=>c[1]))+1;
       // タップ位置がピース中心になるよう配置。同じ位置を再タップ＆置けるなら確定。
       const origin = [x - Math.floor(w/2), y - Math.floor(h/2)];
@@ -2279,7 +3254,8 @@ document.addEventListener("click", ev=>{
       if(!view || view.game!=="blokus") break;
       const p = app.ui.blokusPiece, ghost = app.ui.blokusGhost;
       if(p===null || !ghost) break;
-      const orient = ORIENTATIONS[p][app.ui.blokusOrient % ORIENTATIONS[p].length];
+      const orients = blokusOrientations(view.g);
+      const orient = orients[p][app.ui.blokusOrient % orients[p].length];
       const cells = orient.map(([cx,cy])=>[cx+ghost[0], cy+ghost[1]]);
       sendMove({type:"b-place", piece:p, cells});
       app.ui.blokusPiece=null; app.ui.blokusGhost=null; app.ui.blokusOrient=0;
